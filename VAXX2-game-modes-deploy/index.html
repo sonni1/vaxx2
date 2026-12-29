@@ -482,7 +482,7 @@
           <button class="lobby-tile tile-private" id="onlineButton" type="button">
             <span class="lobby-tile-icon" aria-hidden="true">🔐</span>
             <strong>PRIVATE GAME</strong>
-            <small>CREATE OR JOIN A ROOM</small>
+            <small id="privateGameHint">CREATE OR JOIN A ROOM</small>
             <span class="tile-foot">6-DIGIT PARTY CODE <b>→</b></span>
           </button>
 
@@ -551,12 +551,15 @@
       <section class="panel online-panel" id="onlineView" aria-labelledby="onlineHeading" hidden>
         <button class="small subtle" id="backButton" type="button">← Volver al menú</button>
         <div class="online-head"><h2 id="onlineHeading" tabindex="-1">Multijugador online</h2><span class="connection-badge" id="connectionBadge">Sin sala</span></div>
-        <div class="online-actions">
+        <div class="online-actions" id="roomEntry">
           <button id="createRoomButton" class="primary" type="button">Crear sala</button>
           <form class="room-entry" id="joinRoomForm"><input id="roomCodeInput" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="CÓDIGO DE 6 DÍGITOS" aria-label="Código privado de seis dígitos" autocomplete="one-time-code" spellcheck="false"><button id="joinRoomButton" type="submit">Unirse</button></form>
         </div>
         <div class="room-share" id="roomShare" hidden><span>Comparte este código con tu amigo</span><strong id="roomCode"></strong><button id="copyRoomButton" class="small" type="button">Copiar código</button></div>
-        <button id="leaveRoomButton" class="small subtle" type="button" hidden>Salir de sala</button>
+        <div class="online-actions" id="roomActions" hidden>
+          <button id="resumeRoomButton" class="primary" type="button" hidden>Volver a la partida</button>
+          <button id="leaveRoomButton" type="button">Salir de sala</button>
+        </div>
         <p id="onlineStatus" role="status" aria-live="polite">Supabase está preconfigurado. Ejecuta el SQL incluido y prueba la conexión para activar las salas privadas.</p>
         <details class="supabase-setup" id="supabaseSetup">
           <summary>Conectar Supabase (configuración inicial)</summary>
@@ -575,6 +578,7 @@
             <button id="undoButton" type="button" disabled>Deshacer</button>
             <button id="restartGameButton" type="button">Reiniciar</button>
             <button id="exitFullscreenButton" type="button">Menú</button>
+            <button id="leaveGameButton" type="button" hidden>Salir de sala</button>
           </div>
         </div>
         <div class="board-stage">
@@ -611,8 +615,8 @@
           <p><strong>Tipos de partida.</strong> Blitz usa 2 fichas por color (4 por jugador); Intermediate usa 4 fichas por color (8 por jugador); Classic usa 6 fichas por color (12 por jugador). En partidas online, se aplica el modo elegido por el anfitrión.</p>
           <p><strong>Dado D10.</strong> El dado muestra de 0 a 9. Si sale 0, eliges un valor del 1 al 9. Puedes repartir los puntos entre varias fichas. Los valores superiores a 6 no permiten reingresar desde el centro ni extraer fichas.</p>
           <p><strong>Dirección.</strong> Azul y verde avanzan en sentido horario. Amarillo y rojo avanzan en sentido antihorario.</p>
-          <p><strong>Capturas y bloqueos.</strong> Si aterrizas sobre una ficha rival sola, la capturas y vuelve al centro. No hay límite de capturas. Dos o tres fichas propias forman un bloqueo que el rival no puede pisar, y una ficha sola dentro de su propia casa no se puede capturar. Si capturas, tiras una vez más (una vez por turno).</p>
-          <p><strong>Reingreso exacto.</strong> Una ficha capturada entra únicamente con el número exacto del 1 al 6 que corresponde a su casilla de entrada. Si el dado marca 7, 8 o 9, no puedes entrar. Si la casilla exacta tiene dos o más fichas rivales, está bloqueada: pasas el turno y esperas a obtener el número exacto en una tirada posterior. Mientras tengas fichas en el centro no mueves otras.</p>
+          <p><strong>Capturas y bloqueos.</strong> Si aterrizas sobre una ficha rival sola, la capturas y vuelve al centro. No hay límite de capturas. Dos o tres fichas propias forman un bloqueo que el rival no puede pisar, y una ficha sola dentro de su propia casa no se puede capturar. Después de capturar, usa los puntos que te queden. Cuando se agoten o ya no puedas mover, le toca tirar al rival. Capturar no da otra tirada.</p>
+          <p><strong>Reingreso exacto.</strong> Una ficha capturada entra únicamente con el número exacto del 1 al 6 que corresponde a su casilla de entrada. Si sacas más de 6 o ninguna ficha puede entrar en su casilla exacta, pierdes el turno y vuelve a jugar tu rival. Mientras tengas fichas en el centro no mueves otras.</p>
           <p><strong>Casa y extracción.</strong> Cuando todas las fichas restantes de un color están en su casa, solo pueden avanzar dentro de ella o salir con el valor exacto. Solo se extrae con un valor exacto del 1 al 6; una tirada superior a 6 nunca permite salir. Una ficha ya extraída cuenta como completada.</p>
           <p><strong>Deshacer.</strong> El botón Undo regresa al movimiento anterior en partidas locales y contra la IA, para corregir errores o probar otra jugada.</p>
           <p><strong>Fin de partida.</strong> Gana quien extraiga primero todas las fichas de su equipo: 4 en Blitz, 8 en Intermediate o 12 en Classic.</p>
@@ -644,14 +648,21 @@
   }
   let GAME_TYPE = readPreferredGameType(), H = [];
   let S, mode = 'ai', ALT = false, aiTimer = null;
-  const lobbyHelp = 'Sin sala. Conecta Supabase para crear una partida privada.';
+  const lobbyHelp = 'Crea una sala o introduce un código de seis dígitos.';
   const roomPattern = /^[0-9]{6}$/;
   const piecePattern = /^[BYRG][0-5]$/;
-  const online = { role:null, room:null, roomSecret:null, playerId:null, peerId:null, ready:false, pollTimer:null, pollBusy:false, lastStateSignature:'', lastGuestState:'', handledIntentId:0, createInProgress:false, retryDelay:1100, restoring:false, hostStateLoaded:false };
+  function emptyRoom() {
+    return {
+      role:null, room:null, roomSecret:null, playerId:null, peerId:null, ready:false,
+      pollTimer:null, pollBusy:false, lastStateSignature:'', lastGuestState:'',
+      handledIntentId:0, createInProgress:false, retryDelay:1100, boardLoaded:false
+    };
+  }
+  // Replace the object on exit so pending requests can recognize a previous session.
+  let online = emptyRoom();
   const ROOM_SESSION_STORAGE_KEY = 'vaxx2-room-session-v2';
   let supabaseClient = null;
   let supabaseSdkLoading = null;
-  let restoreInProgress = false;
   let processingRemote = false;
   let installPrompt = null;
   const $ = id => document.getElementById(id);
@@ -692,14 +703,18 @@
   function setOnlineStatus(message) {
     $('onlineStatus').textContent = message;
     const connectionLabel = online.ready ? 'En línea' : (navigator.onLine ? 'Reconectando…' : 'Sin internet');
-    $('connectionBadge').textContent = online.room ? connectionLabel : 'Sin sala';
+    $('connectionBadge').textContent = online.room ? 'Sala ' + online.room + ' · ' + connectionLabel : 'Sin sala';
     if (mode === 'online' && $('gameRoom')) $('gameRoom').textContent = online.room ? ('Sala ' + online.room + ' · ' + connectionLabel) : 'Sin conexión';
     $('createRoomButton').disabled = $('joinRoomButton').disabled = $('roomCodeInput').disabled = !!online.room || online.createInProgress;
-    $('leaveRoomButton').hidden = !online.room;
+    $('roomEntry').hidden = !!online.room;
+    $('roomActions').hidden = !online.room;
+    $('resumeRoomButton').hidden = !online.boardLoaded;
+    $('backButton').textContent = online.room ? '← Menú (conservar sala)' : '← Volver al menú';
     $('roomShare').hidden = !online.room || online.role !== 'host';
     $('roomCode').textContent = online.room || '';
   }
   async function sendIntent(action, value) {
+    const session = online;
     if (!supabaseClient || !online.room || online.role !== 'guest' || !online.playerId) return;
     try {
       const { data, error } = await supabaseClient.rpc('vaxx2_send_intent', {
@@ -709,10 +724,12 @@
         p_action: action,
         p_value: value === undefined ? null : value
       });
+      if (session !== online) return;
       if (error || !data?.ok) {
         setOnlineStatus(error?.message || data?.message || 'No se pudo enviar la jugada. Comprueba la conexión y vuelve a intentarlo.');
       }
     } catch (_) {
+      if (session !== online) return;
       online.ready = false;
       setOnlineStatus('La jugada no pudo confirmarse por la conexión. Tu sala sigue guardada; reconectando…');
       clearTimeout(online.pollTimer);
@@ -811,7 +828,7 @@
     clearTimeout(aiTimer);
     H = [];
     const setup = GAME_TYPES[GAME_TYPE] || GAME_TYPES.classic;
-    S = { gameType:GAME_TYPE, pcs:[], turn:0, ph:'roll', roll:null, wildValue:null, waitMessage:null, v:null, sel:null, caps:0, ext:[0,0], log:['Empieza el Jugador 1 · ' + setup.label + '.'], over:false, win:setup.perPlayer, xr:0, capNow:false };
+    S = { gameType:GAME_TYPE, pcs:[], turn:0, ph:'roll', roll:null, wildValue:null, waitMessage:null, v:null, sel:null, caps:0, ext:[0,0], log:['Empieza el Jugador 1 · ' + setup.label + '.'], over:false, win:setup.perPlayer };
     for (const color of 'BYRG') {
       for (let n = 0; n < setup.perColor; n++) S.pcs.push({ id:color+n, c:color, o:'BY'.includes(color) ? 0 : 1, p:Q[color].s+n });
     }
@@ -821,7 +838,7 @@
     if (!S.over && !isHuman() && S.ph === 'roll') aiTimer = setTimeout(aiTurn, 650);
   }
   function endTurn() {
-    S.turn ^= 1; S.ph = 'roll'; S.roll = null; S.wildValue = null; S.waitMessage = null; S.v = null; S.sel = null; S.xr = 0; S.capNow = false;
+    S.turn ^= 1; S.ph = 'roll'; S.roll = null; S.wildValue = null; S.waitMessage = null; S.v = null; S.sel = null;
     render(); scheduleAI();
   }
   function passTurn() {
@@ -887,7 +904,7 @@
       const stack = at(move.to);
       let captured = false;
       if (stack.length === 1 && stack[0].o !== owner) {
-        stack[0].p = -1; S.caps++; captured = true; S.capNow = true;
+        stack[0].p = -1; S.caps++; captured = true;
       }
       piece.p = move.to;
       description += from === -1 ? ' reingresa en ' + (move.to+1) : ' avanza de ' + (from+1) + ' a ' + (move.to+1);
@@ -904,11 +921,6 @@
       S.sel = null; S.ph = 'move'; render();
       if (!isHuman()) aiTimer = setTimeout(aiStep, 560);
       return;
-    }
-    if (S.capNow && !S.xr) {
-      S.xr = 1; S.capNow = false; S.ph = 'roll'; S.roll = null; S.v = null; S.sel = null;
-      log('¡Captura! Jugador ' + (owner+1) + ' tira otra vez.');
-      render(); scheduleAI(); return;
     }
     endTurn();
   }
@@ -1074,7 +1086,10 @@
     $('gameRoom').hidden = mode !== 'online';
     $('gameRoom').textContent = online.room ? ('Sala ' + online.room + ' · ' + (online.ready ? 'En línea' : (navigator.onLine ? 'Reconectando…' : 'Sin internet'))) : 'Sin conexión';
     $('captureTag').textContent = 'Capturas ' + S.caps;
+    $('undoButton').hidden = mode === 'online';
     $('undoButton').disabled = !H.length || mode === 'online';
+    $('leaveGameButton').hidden = mode !== 'online';
+    $('exitFullscreenButton').textContent = mode === 'online' ? 'Sala' : 'Menú';
     $('diceFace').textContent = S.roll === null ? '—' : String(S.roll);
     $('diceFace').setAttribute('aria-label', S.roll === null ? 'Dado sin lanzar' : 'Resultado del dado: '+S.roll);
     $('remainingText').hidden = S.ph !== 'move';
@@ -1202,6 +1217,7 @@
   $('testSupabaseButton').addEventListener('click', testSupabaseConnection);
 
   async function publishState(force = false) {
+    const session = online;
     if (!supabaseClient || !online.room || online.role !== 'host' || !online.ready || !online.peerId || !S) return;
     const stateText = JSON.stringify(S);
     const signature = JSON.stringify({ state:stateText, alt:ALT, handled:online.handledIntentId });
@@ -1216,11 +1232,13 @@
         p_alt:ALT,
         p_handled_intent_id:online.handledIntentId
       });
+      if (session !== online) return;
       if (error || !data?.ok) {
         online.lastStateSignature = '';
         setOnlineStatus(error?.message || data?.message || 'No se pudo sincronizar el tablero. Se reintentará al recuperar internet.');
       }
     } catch (_) {
+      if (session !== online) return;
       online.lastStateSignature = '';
       online.ready = false;
       setOnlineStatus('Sin conexión al guardar la jugada. El estado local se conserva y se volverá a sincronizar.');
@@ -1274,12 +1292,28 @@
     });
     return validPieces && Object.values(colorCounts).every(count => count === setup.perColor);
   }
+  function loadRoomBoard(data) {
+    clearTimeout(aiTimer);
+    S = data.state;
+    setGameType(S.gameType || 'classic');
+    ALT = data.alt;
+    H = [];
+    mode = 'online';
+    online.boardLoaded = true;
+  }
   async function pollRoom() {
-    if (!supabaseClient || !online.room || online.pollBusy) return;
+    const session = online;
+    if (!online.room || online.pollBusy) return;
     online.pollBusy = true;
     let successful = false;
     try {
+      if (!supabaseClient) {
+        await ensureSupabaseSdk();
+        if (session !== online) return;
+        if (!initSupabase()) throw new Error('Supabase no disponible');
+      }
       const { data, error } = await supabaseClient.rpc('vaxx2_poll_room', { p_code:online.room, p_player_id:online.playerId, p_secret:online.roomSecret });
+      if (session !== online) return;
       if (error) {
         online.ready = false;
         online.retryDelay = Math.min(Math.round(online.retryDelay * 1.7), 10000);
@@ -1291,7 +1325,7 @@
         const message = data?.error === 'not_found'
           ? 'Esta sala ya expiró. El código ya no está activo.'
           : 'No se pudo recuperar esta sala. Puede que se haya cerrado o que la sesión haya cambiado.';
-        await disconnectRoom(message, false);
+        disconnectRoom(message, false);
         return;
       }
       successful = true;
@@ -1304,21 +1338,24 @@
         const readinessChanged = wasReady !== online.ready;
 
         // After a refresh, restore the server's saved board instead of starting a new game.
-        if (data.state && typeof data.alt === 'boolean' && validSnapshot(data.state) && (online.restoring || !online.hostStateLoaded)) {
-          S = data.state;
-          setGameType(S.gameType || 'classic');
-          ALT = data.alt;
-          H = [];
-          online.hostStateLoaded = true;
-          online.restoring = false;
-          online.lastStateSignature = '';
-          mode = 'online';
-          render();
-          if (!$('app').classList.contains('playing')) enterGameView();
-        } else if (data.guest_id && !data.state && !online.hostStateLoaded) {
+        if (data.state && typeof data.alt === 'boolean' && validSnapshot(data.state) && !online.boardLoaded) {
+          loadRoomBoard(data);
+          // Discard the old capture bonus without interrupting a move in progress.
+          const pendingBonus = S.ph === 'roll' && S.xr === 1;
+          delete S.xr;
+          delete S.capNow;
+          if (pendingBonus) {
+            if (S.log[0]?.startsWith('¡Captura!')) S.log.shift();
+            endTurn();
+          } else {
+            // Restore the pass timer if the host refreshed during a failed re-entry.
+            if (S.ph === 'busy') aiTimer = setTimeout(endTurn, 1100);
+            render();
+          }
+          enterGameView();
+        } else if (data.guest_id && !data.state && !online.boardLoaded) {
           // A newly joined friend has no saved board yet: start the match exactly once.
-          online.hostStateLoaded = true;
-          online.restoring = false;
+          online.boardLoaded = true;
           mode = 'online';
           ALT = $('entrySelect').value === '1';
           newGame();
@@ -1347,27 +1384,24 @@
             processRemoteIntent({ from:data.guest_id, to:online.playerId, action:data.intent.action, value:data.intent.value });
           }
           await publishState(true);
-        } else if (online.hostStateLoaded && S && (!data.state || stableSnapshotText(S) !== stableSnapshotText(data.state))) {
+        } else if (online.boardLoaded && S && (!data.state || stableSnapshotText(S) !== stableSnapshotText(data.state))) {
           // Re-publish any locally completed move that could not reach Supabase
           // before the connection dropped. PostgreSQL JSONB key order is ignored.
           await publishState(true);
         }
-        if (readinessChanged && mode === 'online') render();
+        if (session === online && readinessChanged && mode === 'online') render();
       } else {
         const wasReady = online.ready;
         online.peerId = data.host_id;
         online.ready = !!data.host_online;
         const readinessChanged = wasReady !== online.ready;
+        const firstBoard = !online.boardLoaded;
         let guestStateChanged = false;
         if (data.state && typeof data.alt === 'boolean' && validSnapshot(data.state)) {
           const stateText = JSON.stringify(data.state);
           if (stateText !== online.lastGuestState) {
             online.lastGuestState = stateText;
-            S = data.state;
-            setGameType(S.gameType || 'classic');
-            ALT = data.alt;
-            H = [];
-            mode = 'online';
+            loadRoomBoard(data);
             guestStateChanged = true;
           }
           if (!online.ready) setOnlineStatus('Tu amigo perdió la conexión. La partida está guardada; esperando su regreso…');
@@ -1378,16 +1412,17 @@
         }
         if (guestStateChanged || readinessChanged) {
           render();
-          if (guestStateChanged && !$('app').classList.contains('playing')) enterGameView();
+          if (guestStateChanged && firstBoard) enterGameView();
         }
       }
     } catch (err) {
+      if (session !== online) return;
       online.ready = false;
       online.retryDelay = Math.min(Math.round(online.retryDelay * 1.7), 10000);
       setOnlineStatus('Se perdió la conexión temporalmente. No cierres la sala: VAXX 2 intentará reconectar y recuperar la partida.');
     } finally {
-      online.pollBusy = false;
-      if (online.room) {
+      session.pollBusy = false;
+      if (session === online && online.room) {
         const delay = successful ? (document.hidden ? 3500 : 1100) : online.retryDelay;
         clearTimeout(online.pollTimer);
         online.pollTimer = setTimeout(pollRoom, delay);
@@ -1399,37 +1434,15 @@
     online.retryDelay = 1100;
     pollRoom();
   }
-  async function restoreRoomSession() {
+  function restoreRoomSession() {
     const saved = readRoomSession();
-    if (!saved || online.room || restoreInProgress) return;
-    restoreInProgress = true;
-    try {
-      if (!window.supabase?.createClient) {
-        setOnlineStatus('Tu sala está guardada. Esperando conexión para cargar el servicio online…');
-        const loaded = await ensureSupabaseSdk();
-        if (!loaded) {
-          setTimeout(restoreRoomSession, 5000);
-          return;
-        }
-      }
-      if (online.room) return;
-      const client = initSupabase();
-      if (!client) {
-        setTimeout(restoreRoomSession, 5000);
-        return;
-      }
-      Object.assign(online, {
-        role:saved.role, room:saved.room, roomSecret:saved.roomSecret, playerId:saved.playerId,
-        peerId:null, ready:false, pollBusy:false, lastStateSignature:'', lastGuestState:'',
-        handledIntentId:0, createInProgress:false, retryDelay:700, restoring:true, hostStateLoaded:false
-      });
-      mode = 'online';
-      $('roomCodeInput').value = saved.room;
-      setOnlineStatus('Recuperando tu sala ' + saved.room + '… No necesitas crear otra ni pedir un código nuevo.');
-      startRoomPolling();
-    } finally {
-      restoreInProgress = false;
-    }
+    if (!saved || online.room || online.createInProgress) return;
+    // Make leaving available even if the SDK or the network is unavailable.
+    Object.assign(online, {
+      role:saved.role, room:saved.room, roomSecret:saved.roomSecret, playerId:saved.playerId
+    });
+    setOnlineStatus('Recuperando tu sala ' + saved.room + '…');
+    startRoomPolling();
   }
   function explainSupabaseSetup() {
     $('supabaseSetup').open = true;
@@ -1437,6 +1450,7 @@
     setOnlineStatus('Primero pega tu Project URL y tu clave pública de Supabase, guarda y vuelve a crear la sala.');
   }
   async function openRoom(code, role) {
+    const session = online;
     if (online.room || online.createInProgress) return;
     const client = initSupabase();
     if (!client) { explainSupabaseSetup(); return; }
@@ -1449,8 +1463,9 @@
       for (let attempt = 0; attempt < 8; attempt++) {
         const candidate = randomRoomCode();
         const { data, error } = await client.rpc('vaxx2_create_room', { p_code:candidate, p_player_id:playerId, p_secret:roomSecret });
+        if (session !== online) return;
         if (!error && data?.ok) {
-          Object.assign(online, { role:'host', room:candidate, roomSecret, playerId, peerId:null, ready:false, pollBusy:false, lastStateSignature:'', lastGuestState:'', handledIntentId:0, createInProgress:false, retryDelay:1100, restoring:false, hostStateLoaded:false });
+          Object.assign(online, { role:'host', room:candidate, roomSecret, playerId, createInProgress:false });
           saveRoomSession();
           setOnlineStatus('Sala creada. Comparte el código de seis dígitos y espera a tu amigo.');
           startRoomPolling();
@@ -1464,41 +1479,53 @@
       return;
     }
     const { data, error } = await client.rpc('vaxx2_join_room', { p_code:code, p_player_id:playerId, p_secret:roomSecret });
+    if (session !== online) return;
     online.createInProgress = false;
     if (error || !data?.ok) {
       setOnlineStatus(error?.message || data?.message || 'No se encontró la sala. Comprueba los seis números.');
       return;
     }
-    Object.assign(online, { role:'guest', room:code, roomSecret, playerId, peerId:data.host_id, ready:false, pollBusy:false, lastStateSignature:'', lastGuestState:'', handledIntentId:0, retryDelay:1100, restoring:false, hostStateLoaded:false });
+    Object.assign(online, { role:'guest', room:code, roomSecret, playerId, peerId:data.host_id });
     saveRoomSession();
     setOnlineStatus('Código correcto. Conectando con el anfitrión…');
     startRoomPolling();
   }
-  async function disconnectRoom(message = lobbyHelp, leaveServer = true) {
-    const oldCode = online.room, oldPlayer = online.playerId, oldSecret = online.roomSecret;
+  function resetRoom() {
     clearTimeout(online.pollTimer);
-    clearRoomSession();
-    if (leaveServer && supabaseClient && oldCode && oldPlayer) {
-      // Explicitly leaving ends this seat; a Wi-Fi interruption never calls this function.
-      supabaseClient.rpc('vaxx2_leave_room', { p_code:oldCode, p_player_id:oldPlayer, p_secret:oldSecret }).catch(() => {});
+    online = emptyRoom();
+    $('roomCodeInput').value = '';
+    if (mode === 'online') {
+      mode = 'ai';
+      ALT = $('entrySelect').value === '1';
+      newGame();
     }
-    Object.assign(online, { role:null, room:null, roomSecret:null, playerId:null, peerId:null, ready:false, pollTimer:null, pollBusy:false, lastStateSignature:'', lastGuestState:'', handledIntentId:0, createInProgress:false, retryDelay:1100, restoring:false, hostStateLoaded:false });
-    setOnlineStatus(message);
-    if (mode === 'online') render();
   }
-  function returnToOnlineLobby() {
-    if (online.room) {
-      $('app').classList.remove('playing');
-      document.body.classList.remove('in-game');
-      $('gameView').hidden = true;
-      $('startView').hidden = true;
-      $('onlineView').hidden = false;
-      $('rules').hidden = true;
-      $('onlineHeading').focus();
-      window.scrollTo(0, 0);
-    } else {
-      location.hash = '';
+  async function disconnectRoom(message, leaveServer = true) {
+    const { room, playerId, roomSecret } = online;
+    clearRoomSession();
+    resetRoom();
+    displayRoute();
+    setOnlineStatus(message);
+    if (!leaveServer) return;
+
+    // A Supabase RPC can be a thenable without .catch(). Local exit is immediate.
+    const lobby = online;
+    try {
+      const { data, error } = await supabaseClient?.rpc('vaxx2_leave_room', {
+        p_code:room, p_player_id:playerId, p_secret:roomSecret
+      }) || {};
+      if (!error && data?.ok) return;
+    } catch (_) {}
+    if (online === lobby && !online.room && !online.createInProgress) {
+      setOnlineStatus('Saliste en este dispositivo. No se pudo confirmar la salida con el servidor.');
     }
+  }
+  function leaveRoom() {
+    if (!online.room) return;
+    const warning = online.role === 'host'
+      ? '¿Salir de la sala ' + online.room + '? Se cerrará para los dos jugadores.'
+      : '¿Salir de la sala ' + online.room + '? Se liberará tu lugar.';
+    if (window.confirm(warning)) disconnectRoom('Saliste de la sala. Ya puedes crear otra o unirte con un código.');
   }
   $('createRoomButton').addEventListener('click', () => openRoom(null, 'host'));
   $('joinRoomForm').addEventListener('submit', event => {
@@ -1511,7 +1538,11 @@
     }
     openRoom(code, 'guest');
   });
-  $('leaveRoomButton').addEventListener('click', () => { disconnectRoom('Has salido de la sala. El otro jugador podrá conservar su sesión hasta cerrar o caducar la partida.'); });
+  $('leaveRoomButton').addEventListener('click', leaveRoom);
+  $('leaveGameButton').addEventListener('click', leaveRoom);
+  $('resumeRoomButton').addEventListener('click', () => {
+    if (online.boardLoaded) enterGameView();
+  });
   $('copyRoomButton').addEventListener('click', async () => {
     const code = online.room;
     if (!code) return;
@@ -1536,10 +1567,7 @@
     if (mode === 'online') render();
   });
   window.addEventListener('online', () => {
-    if (!online.room) {
-      if (readRoomSession()) restoreRoomSession();
-      return;
-    }
+    if (!online.room) return;
     online.ready = false;
     online.retryDelay = 500;
     setOnlineStatus('Internet recuperado. Reconectando con la misma sala…');
@@ -1570,11 +1598,8 @@
   }
   function displayRoute(focus = true) {
     const route = location.hash;
-    if (mode === 'online') {
-      mode = 'ai';
-      ALT = $('entrySelect').value === '1';
-      newGame();
-    }
+    const lobby = route === '#online';
+    if (!lobby && (online.room || online.createInProgress)) resetRoom();
     if (route === '#solo' || route === '#local') {
       const nextMode = route === '#solo' ? 'ai' : '2p';
       if (mode !== nextMode) {
@@ -1584,7 +1609,11 @@
       enterGameView();
       return;
     }
-    const lobby = route === '#online';
+    if (lobby && !online.room && !online.createInProgress) {
+      setOnlineStatus(lobbyHelp);
+      restoreRoomSession();
+    }
+    $('privateGameHint').textContent = readRoomSession() ? 'RESUME OR LEAVE ROOM' : 'CREATE OR JOIN A ROOM';
     $('app').classList.remove('playing');
     document.body.classList.remove('in-game');
     $('gameView').hidden = true;
@@ -1610,8 +1639,11 @@
   $('weeklyButton').addEventListener('click', () => showLobbyNotice('WEEKLY LEADERBOARD · COMING NEXT', 'Weekly rankings will use verified match results. Player accounts and the rankings database are not connected yet.'));
   $('cupsButton').addEventListener('click', () => showLobbyNotice('VAXX CUPS · COMING NEXT', 'Social championships are planned for the next phase. Entry fees and rewards will use server-validated virtual VAXX2 Coins; this demo wallet has no monetary value.'));
   $('closeLobbyNotice').addEventListener('click', () => { $('lobbyNotice').hidden = true; });
-  $('backButton').addEventListener('click', returnToOnlineLobby);
-  $('exitFullscreenButton').addEventListener('click', returnToOnlineLobby);
+  $('backButton').addEventListener('click', () => { location.hash = ''; });
+  $('exitFullscreenButton').addEventListener('click', () => {
+    if (online.room) displayRoute();
+    else location.hash = '';
+  });
   $('restartGameButton').addEventListener('click', newGame);
   $('entrySelect').addEventListener('change', event => { ALT = event.target.value === '1'; newGame(); });
   $('undoButton').addEventListener('click', undo);
@@ -1650,7 +1682,6 @@
   newGame();
   if ($('previewBoard')) renderBoard([], $('previewBoard'));
   displayRoute(false);
-  restoreRoomSession();
   </script>
 </body>
 </html>
