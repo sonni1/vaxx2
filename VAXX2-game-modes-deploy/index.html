@@ -449,6 +449,88 @@
       .lobby-tile small { font-size:8px; }
     }
 
+    /* Obsidian, cochineal and jade. The miniature shares the actual board geometry. */
+    html {background:#160e13}
+    body:not(.in-game) {
+      background:radial-gradient(ellipse at 45% -10%,#72232e88,transparent 62%),
+        linear-gradient(130deg,#241017,#180e13 70%,#251018);
+      min-height:100vh;
+    }
+    :root[data-theme="dark"] body:not(.in-game) {background:linear-gradient(145deg,#102e30,#09161e 70%)}
+    body:not(.in-game) #app {max-width:1040px}
+    #app .lobby-topbar {background:none;border:0;box-shadow:none;padding:2px 0 14px;border-radius:0;border-bottom:1px solid #dfb47244;margin-bottom:14px}
+    .lobby-topbar .brand h1 {font:700 clamp(21px,4.7vw,35px)/1 Georgia,serif;color:#ffe0a3;letter-spacing:.09em}
+    .lobby-topbar .brand-mark,.lobby-topbar .player-avatar {border-radius:50%;box-shadow:inset 0 0 0 3px #3d1316;background:#671826;color:#ffd389}
+    .lobby-topbar .top-actions button,#app .lobby-player,#app .coin-summary {border-color:#9d784c85;background:#180d12aa}
+    #app .coin-summary {grid-template-columns:auto auto;align-items:center;gap:0 7px}
+    #app .coin-summary strong {grid-area:1 / 2 / span 2 / 3;color:#f7d089}
+    .lobby-menu-grid {grid-template-columns:1.65fr 1fr 1fr;grid-template-areas:"play private friends" "play weekly cups";gap:14px}
+    #app .lobby-tile {background:linear-gradient(145deg,#622029,#37131e);border:1px solid #a87746;border-radius:16px;box-shadow:inset 0 1px #ffebc224,0 8px 22px #0e030638;gap:6px;transition:transform .18s ease,border-color .18s ease}
+    #app .lobby-tile::before {inset:5px;border-radius:11px;border-color:#f4d39324}
+    #app .lobby-tile:hover {border-color:#f6d78f}
+    #app .tile-weekly,#app .tile-cups {background:linear-gradient(150deg,#3c2521,#26151a);display:flex;justify-content:center;text-align:center}
+    #app .tile-weekly .tile-arrow {display:none}
+    #app .tile-weekly strong {font:inherit;font-weight:bold;font-family:Georgia,serif;letter-spacing:.06em}
+    #app .lobby-tile-icon,#app .mini-trophy {color:#ebbf71;filter:none}
+    #app .lobby-tile .tile-foot {color:#edc491}
+    #app .tile-play {min-height:350px;background:radial-gradient(ellipse at 48% 24%,#237063,#113d3a 50%,#0c2628);border:1px solid #d7ad66}
+    #app .tile-play:after {inset:0;width:auto;opacity:.65;background:repeating-linear-gradient(45deg,transparent 0 24px,#ffe59c0a 24px 25px),repeating-linear-gradient(-45deg,transparent 0 24px,#ffe59c0a 24px 25px)}
+    #app .tile-play strong {letter-spacing:.035em;font-size:clamp(30px,5vw,42px);line-height:1.2;color:#fff0bf}
+    #app .arena-preview {pointer-events:none;display:block;width:min(72%,225px);aspect-ratio:1;filter:drop-shadow(0 8px 9px #0007);transform:rotate(-8deg)}
+    #app .play-ribbon {background:linear-gradient(145deg,#f9dfa0,#ddac5b);color:#311d11;letter-spacing:.1em;font-size:10px;padding:8px 14px;border:0;box-shadow:0 3px 0 #795020}
+    .play-ribbon::after {content:"  →"}
+    .lobby-kicker i {background:#67d0b4;box-shadow:0 0 9px #8fffd9}
+    .match-mode-picker {border-color:#b68d525e;background:#160c1199}
+    .match-mode-card {background:#31161e;border-color:#82553e}
+    .match-mode-card[aria-pressed="true"] {background:linear-gradient(125deg,#16473e,#102f32);border-color:#dfb169;box-shadow:inset 4px 0 #f1cc81}
+    .app.playing {--game-muted:#d2dcd1;--game-line:#ccac7755}
+    body.in-game {background:radial-gradient(ellipse at 30% 32%,#21534b,#0a2426 67%,#081719)}
+    .game-turn-panel,.score-card,.log-panel {background:linear-gradient(135deg,#173635,#10292b);border-color:#ddb57440}
+    .game-turn-panel {border-top:2px solid #d3a865}
+    #rollArea .primary,.dice-face {background:linear-gradient(125deg,#ffe6a7,#d8a455);box-shadow:0 3px #6e4a22}
+    .turn-kicker,#remainingText {color:#ffda8c;letter-spacing:.035em}
+    .score-card.active {background:linear-gradient(135deg,#24554a,#152f2e);border-color:#edc579}
+    .game-actions button {background:#0e2829;border-radius:10px}
+    .game-actions button:disabled {opacity:.52}
+    #board [data-cell]:focus-visible {stroke:#ffdf81;stroke-width:8px}
+    @media(max-width:760px) {
+      #app .lobby-menu-grid {grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;grid-template-areas:"play play" "private friends" "weekly cups";gap:10px}
+      #app .tile-play {min-height:clamp(165px,46vw,235px);padding-left:6.5%;align-items:flex-start}
+      #app .arena-preview {position:absolute;width:51%;right:-2.5%;top:50%;transform:translateY(-50%) rotate(-8deg)}
+      #app .lobby-tile:not(.tile-play) {min-height:108px;gap:5px;padding:13px 6px}
+      #app .lobby-tile:not(.tile-play) strong {font-size:clamp(12px,3.65vw,17px);letter-spacing:.025em}
+      #app .lobby-tile:not(.tile-play) small {font-size:9px;letter-spacing:.065em}
+      #app .tile-foot {display:none}
+      #app .lobby-intro {margin-bottom:12px}
+      #app .match-mode-card {padding-inline:6px}
+      #app .match-mode-card strong {letter-spacing:0;font-size:clamp(12px,3.45vw,14px)}
+      #app .game-toolbar {gap:6px;justify-content:space-between;padding-bottom:8px}
+      #app .game-actions button {font-size:13px;padding:6px 9px}
+      .game-turn-panel {row-gap:8px}
+      #board {max-width:540px}
+    }
+    @media(max-width:600px){
+      #app .match-mode-picker {padding:12px 10px}
+      #app .match-mode-grid {grid-template-columns:1fr;gap:6px}
+      #app .match-mode-card {display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;min-height:48px;padding:7px 12px}
+      #app .match-mode-card strong {grid-row:1/3}
+      #app .match-mode-card span,#app .match-mode-card small {grid-column:2;text-align:right}
+      #app .game-title {font-size:16px}
+      #app .game-actions {gap:4px}
+      #app .game-actions button {padding:6px 7px}
+    }
+    @media(max-width:375px) {
+      #app .lobby-topbar .brand p {white-space:normal}
+      #app .brand-mark {display:none}
+      #app .lobby-player {min-width:0}
+      #app .lobby-topbar .brand h1 {font-size:18px}
+      #app .game-toolbar {justify-content:center}
+      #app .game-actions {flex:1;justify-content:center}
+      #app .game-actions button {font-size:12px}
+      #app .tile-play strong {font-size:25px}
+      #app .play-ribbon {font-size:9px;padding:8px 11px}
+    }
+
   </style>
 </head>
 <body>
@@ -480,34 +562,34 @@
 
         <div class="lobby-menu-grid">
           <button class="lobby-tile tile-private" id="onlineButton" type="button">
-            <span class="lobby-tile-icon" aria-hidden="true">🔐</span>
+            <span class="lobby-tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15V9a8 8 0 0 1 16 0v6M4 14h24v16H4zM16 20v5"/></svg></span>
             <strong>PRIVATE GAME</strong>
             <small id="privateGameHint">CREATE OR JOIN A ROOM</small>
             <span class="tile-foot">6-DIGIT PARTY CODE <b>→</b></span>
           </button>
 
           <button class="lobby-tile tile-play" id="soloButton" type="button">
-            <span class="play-dice" aria-hidden="true"><span>⚄</span><span>⚅</span></span>
+            <svg class="arena-preview" id="previewBoard" viewBox="0 0 600 600" aria-hidden="true"></svg>
             <strong>PLAY NOW</strong>
             <small>START A NEW MATCH</small>
             <span class="play-ribbon">PLAY OFFLINE</span>
           </button>
 
           <button class="lobby-tile tile-friends" id="friendsButton" type="button">
-            <span class="lobby-tile-icon" aria-hidden="true">👥</span>
+            <span class="lobby-tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12M1 30v-2a9 9 0 0 1 18 0v2M21 6a5 5 0 0 1 0 10m2 4a8 8 0 0 1 8 8v2"/></svg></span>
             <strong>FRIENDS</strong>
             <small>INVITE YOUR CREW</small>
             <span class="tile-foot">SOCIAL HUB <b>→</b></span>
           </button>
 
           <button class="lobby-tile tile-weekly" id="weeklyButton" type="button">
-            <span class="mini-trophy" aria-hidden="true">🏆</span>
+            <span class="mini-trophy" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h18v8c0 13-18 13-18 0zM7 7H2q0 10 8 10m15-10h5q0 10-8 10M16 21v6m-6 2h12"/></svg></span>
             <span><strong>WEEKLY</strong><small>LEADERBOARD</small></span>
             <b class="tile-arrow">→</b>
           </button>
 
           <button class="lobby-tile tile-cups" id="cupsButton" type="button">
-            <span class="lobby-tile-icon" aria-hidden="true">🏆</span>
+            <span class="lobby-tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h18v8c0 13-18 13-18 0zM7 7H2q0 10 8 10m15-10h5q0 10-8 10M16 21v6m-6 2h12"/></svg></span>
             <strong>VAXX CUPS</strong>
             <small>SOCIAL CHAMPIONSHIPS</small>
             <span class="tile-foot">TOURNAMENT ARENA <b>→</b></span>
@@ -546,7 +628,7 @@
             <p class="settings-hint">Cambiar estas opciones inicia una partida nueva.</p>
           </details>
         </div>
-        <svg id="previewBoard" class="preview-board-hidden" viewBox="0 0 600 600" aria-hidden="true"></svg>
+
       </section>
       <section class="panel online-panel" id="onlineView" aria-labelledby="onlineHeading" hidden>
         <button class="small subtle" id="backButton" type="button">← Volver al menú</button>
@@ -613,12 +695,12 @@
         <div class="rules-content">
           <p><strong>Objetivo.</strong> Extrae todas las fichas de tu equipo antes que tu rival. El Jugador 1 controla azul y amarillo; el Jugador 2 controla rojo y verde.</p>
           <p><strong>Tipos de partida.</strong> Blitz usa 2 fichas por color (4 por jugador); Intermediate usa 4 fichas por color (8 por jugador); Classic usa 6 fichas por color (12 por jugador). En partidas online, se aplica el modo elegido por el anfitrión.</p>
-          <p><strong>Dado D10.</strong> El dado muestra de 0 a 9. Si sale 0, eliges un valor del 1 al 9. Puedes repartir los puntos entre varias fichas. Los valores superiores a 6 no permiten reingresar desde el centro ni extraer fichas.</p>
+          <p><strong>Dado D10.</strong> El dado muestra de 0 a 9. Si sale 0, eliges un valor del 1 al 9. Puedes repartir los puntos entre varias fichas o mover la misma varias veces. Si no queda ninguna jugada legal, el turno termina. Los valores superiores a 6 no permiten reingresar desde el centro ni extraer fichas.</p>
           <p><strong>Dirección.</strong> Azul y verde avanzan en sentido horario. Amarillo y rojo avanzan en sentido antihorario.</p>
           <p><strong>Capturas y bloqueos.</strong> Si aterrizas sobre una ficha rival sola, la capturas y vuelve al centro. No hay límite de capturas. Dos o tres fichas propias forman un bloqueo que el rival no puede pisar, y una ficha sola dentro de su propia casa no se puede capturar. Después de capturar, usa los puntos que te queden. Cuando se agoten o ya no puedas mover, le toca tirar al rival. Capturar no da otra tirada.</p>
-          <p><strong>Reingreso exacto.</strong> Una ficha capturada entra únicamente con el número exacto del 1 al 6 que corresponde a su casilla de entrada. Si sacas más de 6 o ninguna ficha puede entrar en su casilla exacta, pierdes el turno y vuelve a jugar tu rival. Mientras tengas fichas en el centro no mueves otras.</p>
-          <p><strong>Casa y extracción.</strong> Cuando todas las fichas restantes de un color están en su casa, solo pueden avanzar dentro de ella o salir con el valor exacto. Solo se extrae con un valor exacto del 1 al 6; una tirada superior a 6 nunca permite salir. Una ficha ya extraída cuenta como completada.</p>
-          <p><strong>Deshacer.</strong> El botón Undo regresa al movimiento anterior en partidas locales y contra la IA, para corregir errores o probar otra jugada.</p>
+          <p><strong>Reingreso exacto.</strong> Una ficha capturada entra únicamente con el número exacto del 1 al 6 que corresponde a su casilla de entrada. Si sacas más de 6 o ninguna ficha puede entrar en su casilla exacta, pierdes el turno y vuelve a jugar tu rival. Mientras tengas fichas en el centro no mueves otras. La opción «Final del cuadrante» invierte el orden del 1 al 6 dentro del mismo cuadrante. El reingreso consume la tirada completa.</p>
+          <p><strong>Casa y extracción.</strong> Cuando todas las fichas restantes de un color están en su casa, solo pueden avanzar dentro de ella o salir usando todos los puntos restantes con el valor exacto. Solo se extrae con un valor exacto del 1 al 6; una tirada superior a 6 nunca permite salir. Una ficha ya extraída cuenta como completada.</p>
+          <p><strong>Deshacer.</strong> El botón Deshacer regresa al movimiento anterior en partidas locales y contra la IA, para corregir errores o probar otra jugada.</p>
           <p><strong>Fin de partida.</strong> Gana quien extraiga primero todas las fichas de su equipo: 4 en Blitz, 8 en Intermediate o 12 en Classic.</p>
         </div>
       </details>
@@ -715,7 +797,8 @@
   }
   async function sendIntent(action, value) {
     const session = online;
-    if (!supabaseClient || !online.room || online.role !== 'guest' || !online.playerId) return;
+    if (!supabaseClient || !online.room || online.role !== 'guest' || !online.playerId || online.sending) return;
+    online.sending = true;
     try {
       const { data, error } = await supabaseClient.rpc('vaxx2_send_intent', {
         p_code: online.room,
@@ -735,7 +818,7 @@
       clearTimeout(online.pollTimer);
       online.retryDelay = 500;
       pollRoom();
-    }
+    } finally { session.sending = false; }
   }
 
   function landOK(owner, pos) {
@@ -753,8 +836,8 @@
       // wrap around into another quadrant; the player must wait and roll 1–6.
       if (!Number.isInteger(value) || value < 1 || value > 6) return out;
       for (const piece of center) {
-        const first = ENTRY[piece.c] + (ALT ? DIR[piece.c] * 5 : 0);
-        const to = ((first + DIR[piece.c] * (value - 1)) % 24 + 24) % 24;
+        const offset = ALT ? 6 - value : value - 1;
+        const to = ENTRY[piece.c] + DIR[piece.c] * offset;
         if (landOK(owner, to)) out.push({ pc:piece, to });
       }
       return out;
@@ -784,6 +867,7 @@
   }
   function moves(owner, value) {
     const result = [];
+    if (!Number.isInteger(value) || value < 1 || value > 9) return result;
     const exactEntry = S.pcs.some(piece => piece.o === owner && piece.p === -1);
     for (let steps = exactEntry ? value : 1; steps <= value; steps++) {
       for (const move of moves1(owner, steps)) {
@@ -833,6 +917,7 @@
       for (let n = 0; n < setup.perColor; n++) S.pcs.push({ id:color+n, c:color, o:'BY'.includes(color) ? 0 : 1, p:Q[color].s+n });
     }
     render(); scheduleAI();
+    if ($('previewBoard')) renderBoard([], $('previewBoard'));
   }
   function scheduleAI() {
     if (!S.over && !isHuman() && S.ph === 'roll') aiTimer = setTimeout(aiTurn, 650);
@@ -853,7 +938,8 @@
   function rollDie() {
     if (S.ph !== 'roll' || !canInteract()) return;
     if (mode === 'online' && online.role === 'guest' && !processingRemote) return sendIntent('roll');
-    if (mode !== 'online') snap();
+    // A local undo restores a move with its die. Never rewind the throw itself.
+    H = [];
     S.roll = Math.floor(Math.random() * 10); S.wildValue = null;
     if (S.roll === 0) {
       if (![1,2,3,4,5,6,7,8,9].some(value => moves(S.turn, value).length)) return passTurn();
@@ -865,7 +951,7 @@
     render();
   }
   function chooseWild(value) {
-    if (S.ph !== 'wild' || !canInteract()) return;
+    if (S.ph !== 'wild' || !canInteract() || !moves(S.turn,value).length) return;
     if (mode === 'online' && online.role === 'guest' && !processingRemote) return sendIntent('wild', value);
     S.wildValue = value; S.v = value; S.ph = 'move'; render();
   }
@@ -895,6 +981,7 @@
   }
   function doMove(move) {
     if (mode !== 'online' && isHuman()) snap();
+    S.waitMessage = null;
     const owner = S.turn, piece = move.pc, from = piece.p;
     let description = 'J' + (owner+1) + ' (' + move.k + '): ficha ' + NAME[piece.c];
     if (move.to === -2) {
@@ -913,7 +1000,7 @@
     }
     log(description);
     if (S.ext[owner] >= S.win) {
-      S.over = true; S.ph = 'over'; clearTimeout(aiTimer);
+      S.over = true; S.ph = 'over'; S.sel = null; S.v = 0; clearTimeout(aiTimer);
       log('¡Gana el Jugador ' + (owner+1) + '!'); render(); return;
     }
     S.v -= move.k;
@@ -992,7 +1079,7 @@
     for (let index = 0; index < 24; index++) {
       const group = Math.floor(index / 6);
       // Keep each color's Mayan sequence from 1 to 6 in its movement direction.
-      const number = group % 2 === 0 ? 6 - (index % 6) : (index % 6) + 1;
+      const number = (group % 2 === 0) !== ALT ? 6 - (index % 6) : (index % 6) + 1;
       svg += `<path d="${wedge(index,130,260)}" fill="${ZONE[group]}" stroke="#d8bb7a" stroke-width="1.6"/>`;
       const [x,y] = point(angle(index), 246);
       svg += maya(number, x, y, group === 1 ? '#20190d' : '#f6ecd2');
@@ -1004,6 +1091,10 @@
       : `<text x="300" y="302" text-anchor="middle" font-size="34" font-weight="700" font-family="Georgia,serif" fill="#f0dfbc" pointer-events="none">${S.roll === null ? '—' : S.roll}</text><text x="300" y="323" text-anchor="middle" font-size="9" fill="#c3ad83" pointer-events="none">capt. ${S.caps}</text>`;
     svg += '</g>';
 
+    // Use the piece colors for references and shading for depth on the playable board.
+    const colors = Object.entries(FILL).map(([key,color]) =>
+      `<radialGradient id="${board.id}-chip-${key}" cx="35%" cy="27%" r="80%"><stop stop-color="#fff" stop-opacity=".44"/><stop offset=".52" stop-color="${color}"/><stop offset="1" stop-color="#10101a" stop-opacity=".46"/></radialGradient>`).join('');
+    svg += '<defs>'+colors+'</defs>';
     const renderedPieces = [];
     for (let pos = 0; pos < 24; pos++) {
       const stack = at(pos);
@@ -1021,14 +1112,19 @@
     for (const item of renderedPieces) {
       const {piece,x,y} = item;
       const canMove = movable.has(piece.id), selected = S.sel === piece.id;
-      const stroke = selected ? '#fff' : '#17130f';
+      const stroke = selected ? '#fff' : canMove ? '#ffeab0' : '#231811';
       const strokeWidth = selected ? 6 : canMove ? 4 : 2;
-      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${FILL[piece.c]}" stroke="${stroke}" stroke-width="${strokeWidth}" ${canMove ? `class="pulse" data-pc="${piece.id}" tabindex="0" role="button" aria-label="Seleccionar ficha ${NAME[piece.c]}" style="cursor:pointer"` : 'pointer-events="none"'}/>`;
+      svg += `<circle cx="${x}" cy="${y+3}" r="18" fill="#130d0a88" pointer-events="none"/>
+        <circle cx="${x}" cy="${y}" r="17" fill="${FILL[piece.c]}" pointer-events="none"/>
+        <circle cx="${x}" cy="${y}" r="17" fill="url(#${board.id}-chip-${piece.c})" stroke="${stroke}" stroke-width="${strokeWidth}" ${canMove ? `class="pulse" data-pc="${piece.id}" tabindex="0" role="button" aria-label="Seleccionar ficha ${NAME[piece.c]} ${Number(piece.id[1])+1}, ${piece.p===-1 ? 'centro' : 'casilla '+(piece.p+1)}" style="cursor:pointer"` : 'pointer-events="none"'}/>`;
       if (selected) svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="none" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`;
     }
     // Draw destination hit areas last so legal destinations remain tappable.
     for (const pos of targets) {
-      svg += `<path d="${wedge(pos,128,261)}" fill="rgba(255,255,255,.23)" stroke="#fff" stroke-width="4" data-cell="${pos}" style="cursor:pointer"/>`;
+      const cost = movesAvailable.find(m => m.pc.id === S.sel && m.to === pos).k;
+      const [tx,ty] = point(angle(pos),149);
+      svg += `<path d="${wedge(pos,128,261)}" fill="rgba(255,255,255,.23)" stroke="#fff" stroke-width="4" data-cell="${pos}" tabindex="0" role="button" aria-label="Casilla ${pos+1}, coste ${cost}" style="cursor:pointer"/>
+        <g pointer-events="none"><circle cx="${tx}" cy="${ty}" r="15" fill="#121612" stroke="#ffe6a9" stroke-width="2"/><text x="${tx}" y="${ty+7}" text-anchor="middle" font-weight="800" font-size="20" fill="#fff">${cost}</text></g>`;
     }
     board.innerHTML = svg;
   }
@@ -1075,7 +1171,7 @@
     else if (S.ph === 'wild') status = canInteract() ? 'El dado marcó 0. Elige un valor del 1 al 9.' : 'El rival está eligiendo el valor comodín.';
     else if (S.ph === 'move') {
       if (!canInteract()) status = 'El rival está realizando sus movimientos.';
-      else if (S.sel) status = 'Elige una casilla resaltada o extrae la ficha si está disponible.';
+      else if (S.sel) status = 'Elige destino. El número indica cuántos puntos gastarás.';
       else if (S.pcs.some(piece => piece.o === S.turn && piece.p === -1)) status = 'Reingresa una ficha con el número exacto del 1 al 6.';
       else status = 'Selecciona una ficha resaltada.';
     }
@@ -1090,14 +1186,14 @@
     $('undoButton').disabled = !H.length || mode === 'online';
     $('leaveGameButton').hidden = mode !== 'online';
     $('exitFullscreenButton').textContent = mode === 'online' ? 'Sala' : 'Menú';
-    $('diceFace').textContent = S.roll === null ? '—' : String(S.roll);
-    $('diceFace').setAttribute('aria-label', S.roll === null ? 'Dado sin lanzar' : 'Resultado del dado: '+S.roll);
+    $('diceFace').textContent = S.roll === null ? '—' : String(S.wildValue ?? S.roll);
+    $('diceFace').setAttribute('aria-label', S.roll === null ? 'Dado sin lanzar' : S.wildValue ? 'Comodín: '+S.wildValue : 'Resultado del dado: '+S.roll);
     $('remainingText').hidden = S.ph !== 'move';
     $('remainingText').textContent = 'Puntos restantes ' + S.v;
     renderControls(); renderScores();
     const list = $('gameLog'); list.innerHTML = '';
     for (const item of S.log) { const li = document.createElement('li'); li.textContent = item; list.appendChild(li); }
-    if (mode === 'online' && online.role === 'host') publishState();
+    if (mode === 'online' && online.role === 'host' && !processingRemote) publishState();
   }
 
   function randomRoomCode() {
@@ -1221,27 +1317,32 @@
     if (!supabaseClient || !online.room || online.role !== 'host' || !online.ready || !online.peerId || !S) return;
     const stateText = JSON.stringify(S);
     const signature = JSON.stringify({ state:stateText, alt:ALT, handled:online.handledIntentId });
-    if (!force && signature === online.lastStateSignature) return;
-    online.lastStateSignature = signature;
+    if (signature === session.lastStateSignature && (!force || session.saving)) return session.saving;
+    session.lastStateSignature = signature;
+    // Only one write in flight. Newer snapshots supersede unsent selections.
+    session.pending = {
+      p_code:session.room, p_player_id:session.playerId, p_secret:session.roomSecret,
+      p_state:JSON.parse(stateText), p_alt:ALT, p_handled_intent_id:session.handledIntentId
+    };
+    if (!session.saving) session.saving = flushSnapshots(session);
+    return session.saving;
+  }
+  async function flushSnapshots(session) {
     try {
-      const { data, error } = await supabaseClient.rpc('vaxx2_push_state', {
-        p_code:online.room,
-        p_player_id:online.playerId,
-        p_secret:online.roomSecret,
-        p_state:S,
-        p_alt:ALT,
-        p_handled_intent_id:online.handledIntentId
-      });
-      if (session !== online) return;
-      if (error || !data?.ok) {
-        online.lastStateSignature = '';
-        setOnlineStatus(error?.message || data?.message || 'No se pudo sincronizar el tablero. Se reintentará al recuperar internet.');
+      while (session === online && session.pending && session.ready) {
+        const next = session.pending;
+        session.pending = null;
+        const {data,error} = await supabaseClient.rpc('vaxx2_push_state',next);
+        if (error || !data?.ok) throw Error('Sincronización pendiente');
       }
-    } catch (_) {
+    } catch {
       if (session !== online) return;
-      online.lastStateSignature = '';
-      online.ready = false;
-      setOnlineStatus('Sin conexión al guardar la jugada. El estado local se conserva y se volverá a sincronizar.');
+      session.lastStateSignature = '';
+      session.ready = false;
+      setOnlineStatus('No se pudo guardar la jugada. Se reintentará al reconectar.');
+      render();
+    } finally {
+      session.saving = null;
     }
   }
   function processRemoteIntent(payload) {
@@ -1273,7 +1374,7 @@
       state.gameType = 'classic';
       state.win = 12;
     }
-    const setup = GAME_TYPES[state.gameType];
+    const setup = Object.hasOwn(GAME_TYPES,state.gameType) ? GAME_TYPES[state.gameType] : null;
     if (!setup || state.win !== setup.perPlayer || !integer(state.caps,0,100000) || typeof state.over !== 'boolean') return false;
     if (!(state.roll === null || integer(state.roll,0,9)) || !(state.v === null || integer(state.v,0,9))) return false;
     if (!(state.sel === null || piecePattern.test(state.sel))) return false;
@@ -1290,12 +1391,32 @@
       colorCounts[piece.c]++;
       return true;
     });
-    return validPieces && Object.values(colorCounts).every(count => count === setup.perColor);
+    if (!validPieces || !Object.values(colorCounts).every(count => count === setup.perColor)) return false;
+    const cells = new Map(), extracted = [0,0];
+    for (const p of state.pcs) {
+      if (p.p === -2) extracted[p.o]++;
+      if (p.p < 0) continue;
+      const group = cells.get(p.p) || [];
+      if (group.length >= 3 || (group.length && group[0] !== p.o)) return false;
+      group.push(p.o);
+      cells.set(p.p,group);
+    }
+    if (!extracted.every((n,i) => n === state.ext[i])) return false;
+    if (state.over !== (state.ph === 'over') || state.over !== (extracted[state.turn] === state.win) ||
+        extracted[1-state.turn] === state.win) return false;
+    if (state.ph === 'roll' && (state.roll !== null || state.v !== null)) return false;
+    if (state.ph === 'wild' && (state.roll !== 0 || state.v !== null)) return false;
+    if (state.ph === 'move') {
+      const total = state.roll === 0 ? state.wildValue : state.roll;
+      if (!integer(total,1,9) || !integer(state.v,1,total)) return false;
+      if (state.sel !== null && !state.pcs.some(p => p.id === state.sel && p.o === state.turn && p.p !== -2)) return false;
+    }
+    return true;
   }
   function loadRoomBoard(data) {
     clearTimeout(aiTimer);
     S = data.state;
-    setGameType(S.gameType || 'classic');
+    setGameType(S.gameType || 'classic', false);
     ALT = data.alt;
     H = [];
     mode = 'online';
@@ -1328,6 +1449,12 @@
         disconnectRoom(message, false);
         return;
       }
+      if (data.state != null && (!validSnapshot(data.state) || typeof data.alt !== 'boolean')) {
+        online.ready = false;
+        setOnlineStatus('El tablero guardado es inconsistente. No se sobrescribió. Puedes salir de la sala.');
+        if (mode === 'online') render();
+        return;
+      }
       successful = true;
       online.retryDelay = 1100;
 
@@ -1338,7 +1465,7 @@
         const readinessChanged = wasReady !== online.ready;
 
         // After a refresh, restore the server's saved board instead of starting a new game.
-        if (data.state && typeof data.alt === 'boolean' && validSnapshot(data.state) && !online.boardLoaded) {
+        if (data.state && !online.boardLoaded) {
           loadRoomBoard(data);
           // Discard the old capture bonus without interrupting a move in progress.
           const pendingBonus = S.ph === 'roll' && S.xr === 1;
@@ -1397,7 +1524,7 @@
         const readinessChanged = wasReady !== online.ready;
         const firstBoard = !online.boardLoaded;
         let guestStateChanged = false;
-        if (data.state && typeof data.alt === 'boolean' && validSnapshot(data.state)) {
+        if (data.state) {
           const stateText = JSON.stringify(data.state);
           if (stateText !== online.lastGuestState) {
             online.lastGuestState = stateText;
@@ -1419,7 +1546,8 @@
       if (session !== online) return;
       online.ready = false;
       online.retryDelay = Math.min(Math.round(online.retryDelay * 1.7), 10000);
-      setOnlineStatus('Se perdió la conexión temporalmente. No cierres la sala: VAXX 2 intentará reconectar y recuperar la partida.');
+      setOnlineStatus('Conexión interrumpida. Intentaremos recuperar tu partida.');
+      if (mode === 'online') render();
     } finally {
       session.pollBusy = false;
       if (session === online && online.room) {
@@ -1449,7 +1577,16 @@
     $('supabaseUrlInput').focus();
     setOnlineStatus('Primero pega tu Project URL y tu clave pública de Supabase, guarda y vuelve a crear la sala.');
   }
-  async function openRoom(code, role) {
+  async function openRoom(code,role) {
+    const session = online;
+    try { await connectRoom(code,role); }
+    catch {
+      if (online !== session) return;
+      session.createInProgress = false;
+      setOnlineStatus('No se pudo abrir la sala. Revisa la conexión y el almacenamiento del dispositivo e inténtalo de nuevo.');
+    }
+  }
+  async function connectRoom(code, role) {
     const session = online;
     if (online.room || online.createInProgress) return;
     const client = initSupabase();
@@ -1495,6 +1632,7 @@
     online = emptyRoom();
     $('roomCodeInput').value = '';
     if (mode === 'online') {
+      setGameType(readPreferredGameType(), false);
       mode = 'ai';
       ALT = $('entrySelect').value === '1';
       newGame();
@@ -1602,13 +1740,18 @@
     if (!lobby && (online.room || online.createInProgress)) resetRoom();
     if (route === '#solo' || route === '#local') {
       const nextMode = route === '#solo' ? 'ai' : '2p';
-      if (mode !== nextMode) {
+      if (mode !== nextMode || S.over) {
         mode = nextMode;
         newGame();
       }
+      clearTimeout(aiTimer);
+      if (S.ph === 'busy' && S.waitMessage) aiTimer = setTimeout(endTurn,1100);
+      else if (!isHuman() && (S.ph === 'busy' || S.ph === 'move')) aiTimer = setTimeout(aiStep,520);
+      else scheduleAI();
       enterGameView();
       return;
     }
+    if (mode !== 'online') clearTimeout(aiTimer);
     if (lobby && !online.room && !online.createInProgress) {
       setOnlineStatus(lobbyHelp);
       restoreRoomSession();
@@ -1671,16 +1814,19 @@
     else if (target.dataset.cell !== undefined) selectCell(Number(target.dataset.cell));
   });
   $('board').addEventListener('keydown', event => {
-    if ((event.key === 'Enter' || event.key === ' ') && event.target.dataset && (event.target.dataset.pc || event.target.dataset.roll)) {
-      event.preventDefault(); event.target.dataset.roll ? rollDie() : selectPiece(event.target.dataset.pc);
-    }
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target.closest('[data-pc],[data-cell],[data-roll]');
+    if (!target) return;
+    event.preventDefault();
+    if (target.dataset.cell !== undefined) selectCell(Number(target.dataset.cell));
+    else if (target.dataset.roll) rollDie();
+    else selectPiece(target.dataset.pc);
   });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
   updateGameTypeUI();
   newGame();
-  if ($('previewBoard')) renderBoard([], $('previewBoard'));
   displayRoute(false);
   </script>
 </body>
