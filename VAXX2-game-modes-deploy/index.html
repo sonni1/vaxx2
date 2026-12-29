@@ -173,11 +173,13 @@
     }
     .game-turn-panel {
       display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:start;
-      gap:12px; padding:clamp(12px, 1.65vw, 24px); border-radius:17px;
+      container-type:inline-size;
+      --turn-padding:clamp(12px, 1.65vw, 24px);
+      gap:12px; padding:var(--turn-padding); border-radius:17px;
       box-shadow:0 8px 25px #0818144d;
     }
     .turn-kicker { color:var(--game-muted); font-size:12px; font-weight:700; }
-    #statusTitle { font:700 clamp(21px, 2.1vw, 29px)/1.1 Georgia,serif; margin:4px 0; }
+    #statusTitle { font:700 clamp(21px, 2.1vw, 29px)/1.1 Georgia,serif; margin:4px 0; text-wrap:balance; }
     #statusText { color:var(--game-muted); font-size:clamp(15px, 1.35vw, 17px); line-height:1.35; margin:0; }
     .dice-face {
       display:grid; place-items:center; width:clamp(52px, 6vw, 76px); aspect-ratio:1;
@@ -488,7 +490,28 @@
     .game-turn-panel,.score-card,.log-panel {background:linear-gradient(135deg,#173635,#10292b);border-color:#ddb57440}
     .game-turn-panel {border-top:2px solid #d3a865}
     #rollArea .primary,.dice-face {background:linear-gradient(125deg,#ffe6a7,#d8a455);box-shadow:0 3px #6e4a22}
-    .turn-kicker,#remainingText {color:#ffda8c;letter-spacing:.035em}
+    .turn-kicker {color:#ffda8c;letter-spacing:.035em}
+    #remainingText {
+      position:relative; grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:12px;
+      margin:calc(-1 * var(--turn-padding)) calc(-1 * var(--turn-padding)) 0;
+      padding:6px 12px; border-radius:15px 15px 0 0;
+      background:linear-gradient(115deg,#ffedbd,#f1c474); color:#17211d;
+      font-size:clamp(1.375rem,2vw,1.625rem); font-weight:700; line-height:1.15;
+      overflow-wrap:anywhere;
+    }
+    #remainingValue {
+      flex:none; padding-inline-start:12px; border-inline-start:2px solid #79541f80;
+      font-size:clamp(2.75rem,3.6vw,3.25rem); line-height:1; font-variant-numeric:tabular-nums;
+    }
+    @container (max-width:10rem) {
+      #remainingText {flex-direction:column; gap:0; text-align:center}
+      #remainingValue {padding:0; border:0}
+    }
+    #remainingText:not([hidden]) ~ .dice-face {
+      min-width:3rem; align-content:center; background:#0a2222; color:#fff8e7; border-color:#c4ac78;
+      box-shadow:none; font:700 clamp(1.5rem,2vw,2rem)/1.1 system-ui,sans-serif;
+    }
+    #remainingText:not([hidden]) ~ .dice-face::before {content:"Dado";font-size:.875rem}
     .score-card.active {background:linear-gradient(135deg,#24554a,#152f2e);border-color:#edc579}
     .game-actions button {background:#0e2829;border-radius:10px}
     .game-actions button:disabled {opacity:.52}
@@ -531,9 +554,93 @@
       #app .play-ribbon {font-size:9px;padding:8px 11px}
     }
 
+    /* Jade city, carved borders and an amber sky behind the reward. */
+    body.in-game {background:radial-gradient(ellipse at 42% 38%,#24605a 0%,#103b3b 58%,#061c22 100%);background-attachment:fixed}
+    .maya-city {display:none;pointer-events:none}
+    body.in-game .maya-city {display:block;position:fixed;inset:0;width:100%;height:100%}
+    .app.playing {position:relative}
+    .game-toolbar {border-color:#d5b77d69}
+    .game-title {color:#ffebba;text-shadow:0 2px 4px #031414}
+    .game-toolbar button {border-color:#cca66380}
+    .game-turn-panel,.score-card,.log-panel,.reward-panel {
+      border:1px solid #bc985a99;box-shadow:inset 0 0 0 3px #0b1e2059,0 7px 16px #00111255;
+      background:linear-gradient(135deg,#17413c,#0a2429 88%);border-radius:14px;
+    }
+    .game-turn-panel {border-top:2px solid #dfb667}
+    .turn-kicker {font-size:13px}
+    #rollArea button {border-color:#b59a68aa}
+    .turn-meta {justify-content:space-between;gap:5px}
+    .turn-meta span {font-size:15px}
+    #remainingText {border-radius:12px 12px 0 0}
+    .turn-meta .route-info {color:#ffdf9a}
+    .game-sidebar {gap:10px}
+    .score-card {padding:12px 10px;min-width:0}
+    .score-card.active {background:linear-gradient(125deg,#206051,#12373a);box-shadow:inset 0 0 0 3px #efca761a,0 2px 8px #0004}
+    .score-head {justify-content:flex-start;gap:6px;line-height:1.2;color:#fff0ca}
+    .guardian {width:clamp(28px,3vw,42px);height:auto;flex:none;filter:drop-shadow(0 2px 2px #0005)}
+    .score-count,.score-foot {display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:1.5;color:#e0e8da;gap:2px;flex-wrap:wrap}
+    .score-count b,.score-foot b {color:#ffdf97;font-size:16px;font-variant-numeric:tabular-nums}
+    .progress-track {height:7px;background:#071f22;display:flex;gap:2px;margin:10px 0;border-radius:3px}
+    .progress-track i {background:#41645c;flex:1}
+    .progress-track i.done {background:#ffdc87}
+    .reward-panel {position:relative;isolation:isolate;overflow:hidden;color:#fff2cf;background:linear-gradient(110deg,#261e16,#443424 90%);padding:14px 16px;border-color:#d9af65}
+    .reward-scene {position:absolute;right:-25px;top:-8px;width:167px;height:150px;opacity:.67;z-index:-1}
+    .reward-heading {color:#ffe1a1;font-size:12px;font-weight:700;letter-spacing:.115em}
+    .prize-line {display:flex;gap:9px;align-items:center;line-height:1.2;margin:3px 0}
+    #prize {font-size:36px;font-variant-numeric:tabular-nums}
+    #factor {padding:3px 8px;border-radius:8px;color:#252017;background:#f4cf82;font-weight:bold;font-size:17px}
+    .medal {width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:2px solid #ffe59a;color:#664017;font:bold 22px Georgia,serif;background:linear-gradient(#ffefae,#d39437);box-shadow:inset 0 0 0 3px #b57524,0 2px 0 #76421a}
+    #prizeNote {font-size:15px;font-weight:600;text-shadow:0 1px 4px #0d1210}
+    #doubleButton {width:100%;margin-top:10px;min-height:46px;background:linear-gradient(#26544b,#113533);color:#ffe9b2;border:1px solid #e3bc72;font-size:17px;font-weight:700;border-radius:9px}
+    #doubleButton:hover {background:#285f50}
+    .reward-panel:has(#doubleButton[hidden]) {padding-block:10px}
+    .log-panel summary {color:#ffe5ae;font-weight:600}
+    @media (min-width:900px) { .game-layout {grid-template-columns:minmax(0,1fr) clamp(310px,28vw,385px)} }
+    @media (max-width:899px) {
+      .reward-panel {grid-row:2}
+      #doubleButton {margin-top:6px}
+    }
+    @media (max-width:599px) { .game-sidebar {gap:8px} .reward-panel {padding:10px 12px} }
+    @media (max-width:360px),(max-height:520px) {
+      .guardian {width:24px}
+      .score-card {padding:10px 7px}
+      .score-head strong {font-size:15px}
+    }
   </style>
 </head>
 <body>
+  <svg class="maya-city" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="frieze" width="92" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0H92V92H0Z M8 8h40v32H24V24h8 M84 84H44V52h24v16h-8 M8 44v40h28V60H20 M84 48V8H56v24h16" fill="none" stroke="#b0d1a0" stroke-width="3"/>
+        <path d="M10 10H48M44 86H84" stroke="#e4c789" stroke-width="3"/>
+      </pattern>
+      <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#d6cf8c"/><stop offset="1" stop-color="#30625b" stop-opacity="0"/></linearGradient>
+      <g id="temple" stroke="currentColor" stroke-linejoin="round" fill="none">
+        <path d="M-50 -1H50V14H43V50H-43V14H-50ZM-50 13H50M-47 6H47M-39 45H39M-28 16V44M28 16V44M-11 44V18H11V44" stroke-width="3"/>
+        <path d="M-62 50H62V65H78V81H94V97H110V113H126V129H142V145H158V161H174V177H190V193H-190V177H-174V161H-158V145H-142V129H-126V113H-110V97H-94V81H-78V65H-62Z" stroke-width="4"/>
+        <path d="M-62 65H62M-78 81H78M-94 97H94M-110 113H110M-126 129H126M-142 145H142M-158 161H158M-174 177H174" stroke-width="2"/>
+        <path d="M-57 193L-17 50H17L57 193M-45 193L-11 50H11L45 193" stroke-width="5"/>
+        <path d="M-17 58H17M-21 74H21M-25 90H25M-29 106H29M-33 122H33M-37 138H37M-41 154H41M-45 170H45M-49 186H49" stroke-width="3"/>
+      </g>
+      <g id="sunDisc" fill="none" stroke="currentColor">
+        <circle r="92" stroke-width="3"/><circle r="83" stroke-dasharray="8 5" stroke-width="8"/>
+        <circle r="71" stroke-width="2"/><circle r="62" stroke-width="9" stroke-dasharray="2 7"/>
+        <circle r="48" stroke-width="4"/><path d="M0-40L40 0 0 40-40 0ZM0-22L22 0 0 22-22 0Z" stroke-width="5"/>
+      </g>
+    </defs>
+    <rect width="1400" height="900" fill="url(#frieze)" opacity=".048"/>
+    <g color="#c8c997" opacity=".13">
+      <use href="#sunDisc" transform="translate(163 287) scale(2.1)"/>
+      <use href="#sunDisc" transform="translate(1150 44) scale(3.7)"/>
+      <use href="#temple" transform="translate(718 320) scale(2.8)"/>
+      <use href="#temple" transform="translate(75 532) scale(1.85)"/>
+      <use href="#temple" transform="translate(1330 464) scale(2.2)"/>
+    </g>
+    <path fill="#041c20" opacity=".62" d="M0 757l40-12 33 10 42-30 70 38 60-17 90 57 22-34 53 22 58-52 52 39 83 8 28-41 47 16 85-47 60 67 47-25 37 39 38-31 82 15 27-60 63-12 22 33 62-12 51-38 39 30 42-16 32 23 57-32V900H0Z"/>
+    <rect y="844" width="1400" height="56" fill="url(#frieze)" opacity=".17"/>
+    <path d="M0 839H1400M0 846H1400" stroke="#cbac68" stroke-width="2" opacity=".19"/>
+  </svg>
   <div class="app" id="app">
     <header class="topbar lobby-topbar">
       <div class="brand">
@@ -545,7 +652,7 @@
         <div class="player-copy"><strong>GUEST PLAYER</strong><span>LOCAL PROFILE</span></div>
       </div>
       <div class="coin-summary" aria-label="Monedero de demostración">
-        <span>VAXX2 COINS</span><strong id="coinBalance">0</strong><small>DEMO WALLET</small>
+        <span>VAXX2 COINS</span><strong id="coinBalance">0 / 0</strong><small>PRÁCTICA · J1 / J2</small>
       </div>
       <div class="top-actions">
         <button class="subtle settings-icon" id="themeButton" type="button" aria-label="Cambiar tema" title="Cambiar tema">⚙</button>
@@ -668,6 +775,9 @@
         </div>
         <div class="game-sidebar">
           <section class="game-turn-panel" aria-label="Turno y dado">
+            <div id="remainingText" role="status" aria-atomic="true" hidden>
+              <span>Puntos restantes</span> <strong id="remainingValue"></strong>
+            </div>
             <div class="turn-top">
               <div class="turn-kicker" id="gameMode">Solo contra la IA</div>
               <div aria-live="polite"><h3 id="statusTitle">Turno del Jugador 1</h3><p id="statusText">Tira el dado para comenzar.</p></div>
@@ -675,13 +785,24 @@
             <div class="dice-face" id="diceFace" aria-label="Dado sin lanzar">—</div>
             <div class="turn-meta">
               <span id="captureTag">Capturas 0</span>
-              <span id="remainingText" hidden></span>
+              <span class="route-info" id="routeInfo">Salida exacta</span>
             </div>
             <div id="rollArea"><button class="primary" id="rollButton" type="button">Tirar dado</button></div>
           </section>
           <section class="scores" aria-label="Marcador">
             <div class="score-card active" id="score0"></div>
             <div class="score-card" id="score1"></div>
+          </section>
+          <section class="reward-panel" aria-label="Recompensa de práctica">
+            <svg class="reward-scene" viewBox="0 0 200 180" aria-hidden="true" color="#e3b967">
+              <use href="#sunDisc" transform="translate(112 77) scale(.69)" opacity=".52"/>
+              <circle cx="112" cy="77" r="34" fill="url(#mist)"/>
+              <use href="#temple" transform="translate(111 59) scale(.65)"/>
+            </svg>
+            <div class="reward-heading">MONEDAS DE PRÁCTICA</div>
+            <div class="prize-line"><span class="medal" aria-hidden="true">V</span><strong id="prize">75</strong><span id="factor">×1</span></div>
+            <div id="prizeNote" role="status"></div>
+            <button id="doubleButton" type="button" hidden>Ofrecer doble · 150</button>
           </section>
           <details class="log-panel">
             <summary>Últimos movimientos</summary>
@@ -697,10 +818,12 @@
           <p><strong>Tipos de partida.</strong> Blitz usa 2 fichas por color (4 por jugador); Intermediate usa 4 fichas por color (8 por jugador); Classic usa 6 fichas por color (12 por jugador). En partidas online, se aplica el modo elegido por el anfitrión.</p>
           <p><strong>Dado D10.</strong> El dado muestra de 0 a 9. Si sale 0, eliges un valor del 1 al 9. Puedes repartir los puntos entre varias fichas o mover la misma varias veces. Si no queda ninguna jugada legal, el turno termina. Los valores superiores a 6 no permiten reingresar desde el centro ni extraer fichas.</p>
           <p><strong>Dirección.</strong> Azul y verde avanzan en sentido horario. Amarillo y rojo avanzan en sentido antihorario.</p>
-          <p><strong>Capturas y bloqueos.</strong> Si aterrizas sobre una ficha rival sola, la capturas y vuelve al centro. No hay límite de capturas. Dos o tres fichas propias forman un bloqueo que el rival no puede pisar, y una ficha sola dentro de su propia casa no se puede capturar. Después de capturar, usa los puntos que te queden. Cuando se agoten o ya no puedas mover, le toca tirar al rival. Capturar no da otra tirada.</p>
+          <p><strong>Capturas y bloqueos.</strong> Si aterrizas sobre una ficha rival sola, la capturas y vuelve al centro. También se puede capturar en casa. Dos o tres fichas aliadas bloquean la casilla. Cada jugador puede capturar hasta 4 veces en Blitz, 8 en Intermedio o 12 en Clásico. Al alcanzar ese límite, ya no puedes caer sobre fichas rivales. Después de capturar, usa los puntos que te queden. Cuando se agoten o ya no puedas mover, le toca tirar al rival. Capturar no da otra tirada.</p>
           <p><strong>Reingreso exacto.</strong> Una ficha capturada entra únicamente con el número exacto del 1 al 6 que corresponde a su casilla de entrada. Si sacas más de 6 o ninguna ficha puede entrar en su casilla exacta, pierdes el turno y vuelve a jugar tu rival. Mientras tengas fichas en el centro no mueves otras. La opción «Final del cuadrante» invierte el orden del 1 al 6 dentro del mismo cuadrante. El reingreso consume la tirada completa.</p>
-          <p><strong>Casa y extracción.</strong> Cuando todas las fichas restantes de un color están en su casa, solo pueden avanzar dentro de ella o salir usando todos los puntos restantes con el valor exacto. Solo se extrae con un valor exacto del 1 al 6; una tirada superior a 6 nunca permite salir. Una ficha ya extraída cuenta como completada.</p>
+          <p><strong>Casa y extracción.</strong> La barrera dorada marca el final de cada recorrido. En cuanto llegas a tu color, solo puedes avanzar dentro de él. No puedes cruzar la barrera para dar otra vuelta. Para extraer una ficha, todas las de su color deben haber llegado a casa y debes usar los puntos restantes exactos. Solo se extrae con un valor exacto del 1 al 6; una tirada superior a 6 nunca permite salir. Una ficha ya extraída cuenta como completada.</p>
           <p><strong>Deshacer.</strong> El botón Deshacer regresa al movimiento anterior en partidas locales y contra la IA, para corregir errores o probar otra jugada.</p>
+          <p><strong>Doblar.</strong> Antes de tirar, puedes ofrecer una sola vez por partida que la recompensa por ganar suba de 75 a 150 monedas de práctica. Si tu rival no acepta, siguen jugando por 75. La IA acepta automáticamente. Nadie arriesga su saldo.</p>
+          <p><strong>VAXX 2.</strong> Si ganas antes de que tu rival haya extraído una ficha, ganas el doble. Con una oferta aceptada, ganas 300. Las monedas de práctica solo se cuentan en esta pestaña y no pasan al monedero de compras.</p>
           <p><strong>Fin de partida.</strong> Gana quien extraiga primero todas las fichas de su equipo: 4 en Blitz, 8 en Intermediate o 12 en Classic.</p>
         </div>
       </details>
@@ -825,8 +948,7 @@
     const stack = at(pos);
     if (!stack.length) return true;
     if (stack[0].o === owner) return stack.length < 3;
-    if (stack.length >= 2 || inHome(pos, stack[0].c)) return false;
-    return true;
+    return stack.length === 1 && S.captures[owner] < S.win;
   }
   function moves1(owner, value) {
     const out = [];
@@ -844,15 +966,12 @@
     }
     for (const piece of S.pcs) {
       if (piece.o !== owner || piece.p < 0) continue;
-      if (allHome(owner, piece.c)) {
-        const distance = dist(piece.p, piece.c);
-        if (value === distance && exactBearOffAllowed(value)) out.push({ pc:piece, to:-2 });
-        else if (value < distance) {
-          const to = ((piece.p + DIR[piece.c] * value) % 24 + 24) % 24;
-          if (landOK(owner, to)) out.push({ pc:piece, to });
-        }
-      } else {
-        const to = ((piece.p + DIR[piece.c] * value) % 24 + 24) % 24;
+      // Stop at the exit even if other pieces of this color are still outside.
+      const distance = dist(piece.p, piece.c);
+      if (value === distance && allHome(owner,piece.c) && exactBearOffAllowed(value)) {
+        out.push({ pc:piece, to:-2 });
+      } else if (value < distance) {
+        const to = (piece.p + DIR[piece.c] * value + 24) % 24;
         if (landOK(owner, to)) out.push({ pc:piece, to });
       }
     }
@@ -882,7 +1001,7 @@
     return S.pcs.some(piece => {
       if (piece.o === owner || piece.p < 0) return false;
       const distance = (((pos - piece.p) * DIR[piece.c]) % 24 + 24) % 24;
-      return distance >= 1 && distance <= 9;
+      return S.captures[piece.o] < S.win && distance >= 1 && distance <= 9 && distance < dist(piece.p,piece.c);
     });
   }
   function score(owner, move) {
@@ -912,7 +1031,8 @@
     clearTimeout(aiTimer);
     H = [];
     const setup = GAME_TYPES[GAME_TYPE] || GAME_TYPES.classic;
-    S = { gameType:GAME_TYPE, pcs:[], turn:0, ph:'roll', roll:null, wildValue:null, waitMessage:null, v:null, sel:null, caps:0, ext:[0,0], log:['Empieza el Jugador 1 · ' + setup.label + '.'], over:false, win:setup.perPlayer };
+    S = { matchId:globalThis.crypto?.randomUUID?.() || String(Date.now()), ply:0,
+      captures:[0,0], double:'available', gameType:GAME_TYPE, pcs:[], turn:0, ph:'roll', roll:null, wildValue:null, waitMessage:null, v:null, sel:null, caps:0, ext:[0,0], log:['Empieza el Jugador 1 · ' + setup.label + '.'], over:false, win:setup.perPlayer };
     for (const color of 'BYRG') {
       for (let n = 0; n < setup.perColor; n++) S.pcs.push({ id:color+n, c:color, o:'BY'.includes(color) ? 0 : 1, p:Q[color].s+n });
     }
@@ -923,7 +1043,7 @@
     if (!S.over && !isHuman() && S.ph === 'roll') aiTimer = setTimeout(aiTurn, 650);
   }
   function endTurn() {
-    S.turn ^= 1; S.ph = 'roll'; S.roll = null; S.wildValue = null; S.waitMessage = null; S.v = null; S.sel = null;
+    S.ply++; S.turn ^= 1; S.ph = 'roll'; S.roll = null; S.wildValue = null; S.waitMessage = null; S.v = null; S.sel = null;
     render(); scheduleAI();
   }
   function passTurn() {
@@ -935,7 +1055,32 @@
     S.ph = 'busy'; render();
     aiTimer = setTimeout(endTurn, 1100);
   }
+  const isVaxx = () => S.over && S.ext[1-S.turn] === 0;
+  const winCoins = () => 75 * (S.double === 'accepted' ? 2 : 1) * (isVaxx() ? 2 : 1);
+  const mayOffer = () => S.ph === 'roll' && S.double === 'available' && canInteract();
+  const mayAnswer = () => S.double === 'pending' && (mode === '2p' ||
+    (mode === 'online' && online.ready && !!online.peerId && (online.role === 'guest' ? 1 : 0) !== S.turn));
+  function doubleAction(choice, remote = false) {
+    if (S.over || S.ph !== 'roll' || !['offer','accept','decline'].includes(choice)) return;
+    const offer = choice === 'offer';
+    if (remote) {
+      if (mode !== 'online' || online.role !== 'host' || !online.ready ||
+        !(offer ? S.turn === 1 && S.double === 'available' : S.turn === 0 && S.double === 'pending')) return;
+    } else {
+      if (!(offer ? mayOffer() : mayAnswer())) return;
+      // Pre-roll decisions share the existing roll action with a typed JSON payload.
+      if (mode === 'online' && online.role === 'guest') {
+        return sendIntent('roll',{choice,match:S.matchId,ply:S.ply});
+      }
+    }
+    H = [];
+    S.double = offer ? (mode === 'ai' ? 'accepted' : 'pending') : choice === 'accept' ? 'accepted' : 'declined';
+    log(S.double === 'pending' ? 'Jugador '+(S.turn+1)+' propone doblar.' :
+        S.double === 'accepted' ? 'Doble aceptado. Victoria por 150 monedas.' : 'Doble rechazado. Se mantienen 75 monedas.');
+    render();
+  }
   function rollDie() {
+    if (S.double === 'pending') return;
     if (S.ph !== 'roll' || !canInteract()) return;
     if (mode === 'online' && online.role === 'guest' && !processingRemote) return sendIntent('roll');
     // A local undo restores a move with its die. Never rewind the throw itself.
@@ -991,17 +1136,19 @@
       const stack = at(move.to);
       let captured = false;
       if (stack.length === 1 && stack[0].o !== owner) {
-        stack[0].p = -1; S.caps++; captured = true;
+        stack[0].p = -1; S.captures[owner]++; S.caps++; captured = true;
       }
       piece.p = move.to;
       description += from === -1 ? ' reingresa en ' + (move.to+1) : ' avanza de ' + (from+1) + ' a ' + (move.to+1);
-      if (captured) description += ' y captura (' + S.caps + ').';
+      if (captured) description += ' y captura (' + S.captures[owner] + '/' + S.win + ').';
       else description += '.';
     }
     log(description);
     if (S.ext[owner] >= S.win) {
       S.over = true; S.ph = 'over'; S.sel = null; S.v = 0; clearTimeout(aiTimer);
-      log('¡Gana el Jugador ' + (owner+1) + '!'); render(); return;
+      H = [];
+      log((isVaxx() ? '¡VAXX 2! ' : '') + 'Jugador ' + (owner+1) + ' gana ' + winCoins() + ' monedas de práctica.');
+      render(); return;
     }
     S.v -= move.k;
     if (S.v > 0 && moves(owner, S.v).length) {
@@ -1009,6 +1156,7 @@
       if (!isHuman()) aiTimer = setTimeout(aiStep, 560);
       return;
     }
+    if (S.v > 0) log('Sin movimientos legales. Turno para el Jugador ' + (2-owner) + '.');
     endTurn();
   }
   function snap() { H.push(JSON.stringify(S)); if (H.length > 300) H.shift(); }
@@ -1070,7 +1218,7 @@
   function renderBoard(movesAvailable, board = $('board')) {
     const movable = new Set(movesAvailable.map(move => move.pc.id));
     const targets = new Set(movesAvailable.filter(move => move.pc.id === S.sel && move.to >= 0).map(move => move.to));
-    const canRoll = board.id === 'board' && S.ph === 'roll' && canInteract() && !S.over;
+    const canRoll = board.id === 'board' && S.ph === 'roll' && S.double !== 'pending' && canInteract() && !S.over;
     let svg = '<circle cx="300" cy="300" r="299" fill="var(--board)"/><circle cx="300" cy="300" r="297" fill="none" stroke="#b88c42" stroke-width="1.5" stroke-dasharray="1.5 6.5"/><circle cx="300" cy="300" r="268" fill="none" stroke="#8c7144" stroke-width="1.5"/>';
     for (let i = 0; i < 20; i++) {
       const [x,y] = point(i*18*Math.PI/180, 282);
@@ -1085,12 +1233,29 @@
       svg += maya(number, x, y, group === 1 ? '#20190d' : '#f6ecd2');
     }
     svg += '<circle cx="300" cy="300" r="126" fill="#292116" stroke="#b88c42" stroke-width="3"/><circle cx="300" cy="300" r="112" fill="none" stroke="#6c5635" stroke-dasharray="2 7"/><circle cx="300" cy="300" r="58" fill="none" stroke="#8c7144" stroke-width="1.5"/>';
-    svg += `<g data-roll="1" ${canRoll ? 'tabindex="0" role="button" aria-label="Tirar dado" style="cursor:pointer"' : 'pointer-events="none"'}><circle cx="300" cy="300" r="50" fill="${canRoll ? '#d0a75e' : '#3a2f1c'}" stroke="${canRoll ? '#fff' : '#8c7144'}" stroke-width="3" ${canRoll ? 'class="pulse"' : ''}/>`;
-    svg += canRoll
-      ? '<text x="300" y="297" text-anchor="middle" font-size="17" font-weight="800" fill="#17130b" pointer-events="none">TIRAR</text><text x="300" y="315" text-anchor="middle" font-size="10" fill="#17130b" pointer-events="none">dado</text>'
-      : `<text x="300" y="302" text-anchor="middle" font-size="34" font-weight="700" font-family="Georgia,serif" fill="#f0dfbc" pointer-events="none">${S.roll === null ? '—' : S.roll}</text><text x="300" y="323" text-anchor="middle" font-size="9" fill="#c3ad83" pointer-events="none">capt. ${S.caps}</text>`;
-    svg += '</g>';
+    if (board.id === 'board' && S.ph === 'move') {
+      // The side panel announces this value. Leave the surrounding ring clear for captured pieces.
+      svg += `<g aria-hidden="true" pointer-events="none" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" fill="#fff3c9">
+        <circle cx="300" cy="300" r="56" fill="#102e2b" stroke="#ffda8c" stroke-width="4"/>
+        <text x="300" y="279" font-size="20">${S.v === 1 ? 'Queda' : 'Quedan'}</text>
+        <text x="300" y="338" font-size="72">${S.v}</text>
+      </g>`;
+    } else {
+      svg += `<g data-roll="1" ${canRoll ? 'tabindex="0" role="button" aria-label="Tirar dado" style="cursor:pointer"' : 'pointer-events="none"'}><circle cx="300" cy="300" r="50" fill="${canRoll ? '#d0a75e' : '#3a2f1c'}" stroke="${canRoll ? '#fff' : '#8c7144'}" stroke-width="3" ${canRoll ? 'class="pulse"' : ''}/>`;
+      svg += canRoll
+        ? '<text x="300" y="297" text-anchor="middle" font-size="17" font-weight="800" fill="#17130b" pointer-events="none">TIRAR</text><text x="300" y="315" text-anchor="middle" font-size="10" fill="#17130b" pointer-events="none">dado</text>'
+        : `<text x="300" y="302" text-anchor="middle" font-size="34" font-weight="700" font-family="Georgia,serif" fill="#f0dfbc" pointer-events="none">${S.roll === null ? '—' : S.roll}</text><text x="300" y="323" text-anchor="middle" font-size="9" fill="#c3ad83" pointer-events="none">capt. ${S.caps}</text>`;
+      svg += '</g>';
+    }
 
+    // Opposite directions meet at each exit. Mark only the two shared gates.
+    for (const angle of [0,180]) {
+      svg += `<g transform="rotate(${angle} 300 300)" pointer-events="none">
+        <path d="M300 40V170" stroke="#432713" stroke-width="8"/>
+        <path d="M300 40V170" stroke="#ffdb79" stroke-width="4"/>
+        <path d="M300 38l7 10-7 10-7-10zM300 151l7 10-7 10-7-10z" fill="#ffde90" stroke="#623d1e" stroke-width="2"/>
+      </g>`;
+    }
     // Use the piece colors for references and shading for depth on the playable board.
     const colors = Object.entries(FILL).map(([key,color]) =>
       `<radialGradient id="${board.id}-chip-${key}" cx="35%" cy="27%" r="80%"><stop stop-color="#fff" stop-opacity=".44"/><stop offset=".52" stop-color="${color}"/><stop offset="1" stop-color="#10101a" stop-opacity=".46"/></radialGradient>`).join('');
@@ -1128,20 +1293,64 @@
     }
     board.innerHTML = svg;
   }
+  // Practice credits belong to seats in this tab only. Never send them to the store.
+  let practice = {totals:[0,0],paid:[]};
+  try {
+    const p = JSON.parse(sessionStorage.getItem('vaxx2-practice'));
+    if (Array.isArray(p?.totals) && p.totals.length===2 && p.totals.every(Number.isSafeInteger) && Array.isArray(p.paid)) practice=p;
+  } catch {}
+  function renderReward() {
+    if (S.over && !practice.paid.includes(S.matchId)) {
+      practice.paid.push(S.matchId);
+      practice.totals[S.turn] += winCoins();
+      try { sessionStorage.setItem('vaxx2-practice',JSON.stringify(practice)); } catch {}
+    }
+    if (!$('walletButton')) $('coinBalance').textContent = practice.totals.join(' / ');
+    $('prize').textContent = winCoins();
+    $('factor').textContent = '×' + winCoins()/75;
+    $('doubleButton').hidden = !mayOffer();
+    $('prizeNote').textContent = isVaxx() ? 'VAXX 2 · Rival en cero' :
+      S.double === 'pending' ? 'Oferta pendiente' : S.double === 'accepted' ? 'Doble aceptado' :
+      S.double === 'declined' ? 'Doble rechazado' : S.over ? 'Victoria' : 'Por victoria';
+  }
   function renderScores() {
     for (let owner = 0; owner < 2; owner++) {
       const colors = owner === 0 ? ['B','Y'] : ['R','G'];
       const centerCount = S.pcs.filter(piece => piece.o === owner && piece.p === -1).length;
       const card = $('score'+owner);
       card.classList.toggle('active', S.turn === owner && !S.over);
-      const chips = colors.map(color => `<span class="dot" title="${LABEL[color]}" style="background:${FILL[color]}"></span>`).join('');
-      card.innerHTML = `<div class="score-head"><strong>Jugador ${owner+1}</strong><div class="color-row">${chips}</div></div><div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${S.ext[owner]/S.win*100}%"></div></div><div class="score-count">${S.ext[owner]} / ${S.win} extraídas</div>${centerCount ? `<div class="score-foot">${centerCount} en el centro</div>` : ''}`;
+      const [a,b] = colors.map(color=>FILL[color]);
+      const guardian = `<svg viewBox="0 0 48 48" class="guardian" aria-hidden="true">
+        <g stroke="#f6cf81" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M8 19L2 6l11 4L14 2l10 7 10-7 1 8 11-4-6 13" fill="${a}"/>
+          <path d="M8 15H40V34L30 45H18L8 34Z" fill="#122328"/>
+          <path d="M5 16h38v6H5ZM3 25h8v12H3zm34 0h8v12h-8z" fill="${b}"/>
+          <path d="M24 6L31 15 24 24 17 15Z" fill="${a}"/>
+          <path d="M13 26h7v5h-5ZM35 26h-7v5h5ZM19 38h10M24 26v8h-3" fill="#f6cf81"/>
+        </g></svg>`;
+      const progress = Array.from({length:S.win},(_,i)=>`<i class="${i<S.ext[owner]?'done':''}"></i>`).join('');
+      card.innerHTML = `<div class="score-head">${guardian}<strong>Jugador ${owner+1}</strong></div>
+        <div class="progress-track" aria-hidden="true">${progress}</div>
+        <div class="score-count">Extraídas <b>${S.ext[owner]}/${S.win}</b></div>
+        <div class="score-count">Capturas <b>${S.captures[owner]}/${S.win}</b></div>
+        <div class="score-foot">Centro <b>${centerCount}</b></div>
+        <div class="score-foot" title="Monedas de práctica de esta pestaña">Monedas <b>${practice.totals[owner]}</b></div>`;
     }
   }
   function renderControls() {
     const area = $('rollArea');
     area.innerHTML = '';
-    if (S.ph === 'roll' && canInteract() && !S.over) {
+    if (S.double === 'pending') {
+      if (mayAnswer()) {
+        for (const [choice,label] of [['accept','Aceptar ×2'],['decline','Seguir por 75']]) {
+          const button = document.createElement('button');
+          button.textContent = label;
+          if (choice === 'accept') button.className = 'primary';
+          button.addEventListener('click',()=>doubleAction(choice));
+          area.appendChild(button);
+        }
+      }
+    } else if (S.ph === 'roll' && canInteract() && !S.over) {
       const roll = document.createElement('button'); roll.className = 'primary roll-die'; roll.textContent = 'Tirar dado'; roll.addEventListener('click', rollDie); area.appendChild(roll);
     } else if (S.ph === 'wild' && canInteract()) {
       for (let value = 1; value <= 9; value++) {
@@ -1163,10 +1372,14 @@
     const available = S.ph === 'move' && canInteract() ? moves(S.turn,S.v) : [];
     renderBoard(available);
     const playerName = 'Jugador ' + (S.turn+1);
-    $('statusTitle').textContent = S.over ? '¡Victoria del ' + playerName + '!' : 'Turno del ' + playerName;
+    $('statusTitle').textContent = S.over ? (isVaxx() ? '¡VAXX 2!' : '¡Victoria!') :
+      S.double === 'pending' ? 'Oferta de doble' : 'Turno del ' + playerName;
     let status = '';
     if (mode === 'online' && (!online.ready || !online.peerId)) status = online.room ? 'Esperando al rival…' : 'Se perdió la conexión. Vuelve al menú para entrar en una sala.';
-    else if (S.over) status = 'Ha extraído sus ' + S.win + ' fichas.';
+    else if (S.over) status = playerName + ' gana ' + winCoins() + ' monedas de práctica.' +
+      (isVaxx() ? ' Su rival no extrajo ninguna ficha.' : '');
+    else if (S.double === 'pending') status = mayAnswer() ?
+      'Jugador ' + (2-S.turn) + ', ¿aceptas jugar por 150 monedas de práctica?' : 'Esperando la respuesta del rival…';
     else if (S.ph === 'roll') status = mode === 'online' && !canInteract() ? 'Esperando el movimiento del rival…' : (isHuman() ? 'Tira el dado para comenzar tu turno.' : 'La IA está preparando su turno.');
     else if (S.ph === 'wild') status = canInteract() ? 'El dado marcó 0. Elige un valor del 1 al 9.' : 'El rival está eligiendo el valor comodín.';
     else if (S.ph === 'move') {
@@ -1181,7 +1394,9 @@
     $('restartGameButton').disabled = mode === 'online' && (online.role !== 'host' || !online.ready || !online.peerId);
     $('gameRoom').hidden = mode !== 'online';
     $('gameRoom').textContent = online.room ? ('Sala ' + online.room + ' · ' + (online.ready ? 'En línea' : (navigator.onLine ? 'Reconectando…' : 'Sin internet'))) : 'Sin conexión';
-    $('captureTag').textContent = 'Capturas ' + S.caps;
+    $('captureTag').textContent = 'Capturas totales ' + S.caps;
+    $('routeInfo').textContent = S.captures[S.turn] >= S.win ? 'Límite de capturas' : 'Salida exacta';
+    renderReward();
     $('undoButton').hidden = mode === 'online';
     $('undoButton').disabled = !H.length || mode === 'online';
     $('leaveGameButton').hidden = mode !== 'online';
@@ -1189,7 +1404,8 @@
     $('diceFace').textContent = S.roll === null ? '—' : String(S.wildValue ?? S.roll);
     $('diceFace').setAttribute('aria-label', S.roll === null ? 'Dado sin lanzar' : S.wildValue ? 'Comodín: '+S.wildValue : 'Resultado del dado: '+S.roll);
     $('remainingText').hidden = S.ph !== 'move';
-    $('remainingText').textContent = 'Puntos restantes ' + S.v;
+    const remaining = S.ph === 'move' ? String(S.v) : '';
+    if ($('remainingValue').textContent !== remaining) $('remainingValue').textContent = remaining;
     renderControls(); renderScores();
     const list = $('gameLog'); list.innerHTML = '';
     for (const item of S.log) { const li = document.createElement('li'); li.textContent = item; list.appendChild(li); }
@@ -1346,8 +1562,13 @@
     }
   }
   function processRemoteIntent(payload) {
-    if (online.role !== 'host' || !online.ready || payload.from !== online.peerId || payload.to !== online.playerId || S.turn !== 1 || S.over) return;
+    if (online.role !== 'host' || !online.ready || payload.from !== online.peerId || payload.to !== online.playerId || S.over) return;
     const { action, value } = payload;
+    if (action === 'roll' && value != null) {
+      if (value.match === S.matchId && value.ply === S.ply) doubleAction(value.choice,true);
+      return;
+    }
+    if (S.turn !== 1 || S.double === 'pending') return;
     processingRemote = true;
     try {
       if (action === 'roll') rollDie();
@@ -1376,6 +1597,14 @@
     }
     const setup = Object.hasOwn(GAME_TYPES,state.gameType) ? GAME_TYPES[state.gameType] : null;
     if (!setup || state.win !== setup.perPlayer || !integer(state.caps,0,100000) || typeof state.over !== 'boolean') return false;
+    if (state.matchId !== undefined) {
+      if (typeof state.matchId !== 'string' || !/^[a-f0-9-]{10,40}$/.test(state.matchId) ||
+          !integer(state.ply,0,1000000) || !['available','pending','accepted','declined'].includes(state.double) ||
+          (state.double === 'pending' && state.ph !== 'roll') ||
+          !Array.isArray(state.captures) || state.captures.length !== 2 ||
+          !state.captures.every(n=>integer(n,0,state.win)) ||
+          state.captures[0] + state.captures[1] !== state.caps) return false;
+    } else if (state.double != null || state.captures != null || state.ply != null) return false;
     if (!(state.roll === null || integer(state.roll,0,9)) || !(state.v === null || integer(state.v,0,9))) return false;
     if (!(state.sel === null || piecePattern.test(state.sel))) return false;
     if (!Array.isArray(state.ext) || state.ext.length !== 2 || !state.ext.every(count => integer(count,0,setup.perPlayer))) return false;
@@ -1416,6 +1645,13 @@
   function loadRoomBoard(data) {
     clearTimeout(aiTimer);
     S = data.state;
+    // Old rooms only saved a combined count. Start both new limits on upgrade.
+    if (!S.matchId) {
+      Object.assign(S,{matchId:'0000-'+online.room,ply:0,captures:[0,0],caps:0,double:'available'});
+      if (S.ph === 'move' && !moves(S.turn,S.v).length) {
+        S.turn ^= 1; S.ph='roll'; S.sel=S.roll=S.v=S.wildValue=null;
+      }
+    }
     setGameType(S.gameType || 'classic', false);
     ALT = data.alt;
     H = [];
@@ -1790,6 +2026,7 @@
   $('restartGameButton').addEventListener('click', newGame);
   $('entrySelect').addEventListener('change', event => { ALT = event.target.value === '1'; newGame(); });
   $('undoButton').addEventListener('click', undo);
+  $('doubleButton').addEventListener('click', () => doubleAction('offer'));
   document.querySelectorAll('[data-game-type]').forEach(button => {
     button.addEventListener('click', () => {
       if (setGameType(button.dataset.gameType) && mode !== 'online') newGame();

@@ -1,4 +1,4 @@
-const CACHE = 'vaxx2-55d5972c3ba9d72f0df6';
+const CACHE = 'vaxx2-fe7de2c132ee407a3c17';
 const CORE = ['./index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
